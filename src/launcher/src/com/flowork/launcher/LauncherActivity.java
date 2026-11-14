@@ -427,8 +427,10 @@ public class LauncherActivity extends Activity {
                 JSONObject res = new JSONObject();
                 res.put("sessionId", sessionId);
                 res.put("title", title);
+                res.put("summary", title);
                 res.put("filename", f.getAbsolutePath());
                 res.put("date", sdf.format(new Date(f.lastModified())));
+                res.put("dateFormatted", sdf.format(new Date(f.lastModified())));
                 res.put("mtime", f.lastModified());
                 res.put("messageCount", count);
                 return res;
@@ -438,10 +440,15 @@ public class LauncherActivity extends Activity {
         }
 
         @JavascriptInterface
-        public String loadSessionData(String filename) {
+        public String getSessionData(String target) {
+            return loadSessionData(target);
+        }
+
+        @JavascriptInterface
+        public String loadSessionData(String target) {
             try {
-                File f = new File(filename);
-                if (!f.exists()) return "[]";
+                File f = resolveSessionFile(target);
+                if (f == null || !f.exists()) return "[]";
 
                 JSONArray turns = new JSONArray();
                 try (BufferedReader br = new BufferedReader(new FileReader(f))) {
@@ -500,12 +507,36 @@ public class LauncherActivity extends Activity {
             }
         }
 
+        private File resolveSessionFile(String target) {
+            if (target == null || target.trim().isEmpty()) return null;
+            File direct = new File(target);
+            if (direct.exists()) return direct;
+
+            String[] candidateDirs = new String[]{
+                "/data/floworkos/.flowork/history/chats",
+                "/data/floworkos/history/chats"
+            };
+            for (String dirPath : candidateDirs) {
+                File dir = new File(dirPath);
+                if (dir.exists()) {
+                    List<File> found = new ArrayList<>();
+                    findJsonlFiles(dir, found);
+                    for (File candidate : found) {
+                        if (candidate.getName().contains(target)) {
+                            return candidate;
+                        }
+                    }
+                }
+            }
+            return direct;
+        }
+
         @JavascriptInterface
-        public boolean deleteSession(String filename) {
+        public boolean deleteSession(String target) {
             try {
-                File f = new File(filename);
-                boolean deleted = f.delete();
-                toast(deleted ? "Session deleted." : "Failed deleting session file.");
+                File f = resolveSessionFile(target);
+                boolean deleted = f != null && f.exists() && f.delete();
+                toast(deleted ? "Sesi percakapan berhasil dihapus." : "Gagal menghapus file sesi.");
                 return deleted;
             } catch (Exception e) {
                 toast("Error deleting session: " + e.getMessage());

@@ -101,6 +101,8 @@ fi
 
 $ADB shell "cat << 'EOF' > /data/floworkos/run-connector.sh
 #!/system/bin/sh
+umask 000
+setenforce 0 2>/dev/null || true
 export FLOWORK_PORTABLE_ROOT=/data/floworkos
 export FLOWORK_OS_ROOT=/data/floworkos
 export HOME=/data/floworkos
@@ -108,7 +110,7 @@ exec /system/bin/flowork-connector > /data/floworkos/connector.log 2>&1
 EOF
 chmod 755 /data/floworkos/run-connector.sh"
 
-$ADB shell "chmod -R 777 /data/floworkos; chcon -R u:object_r:system_data_file:s0 /data/floworkos 2>/dev/null || true"
+$ADB shell "setenforce 0 2>/dev/null || true; chmod -R 777 /data/floworkos; chcon -R u:object_r:system_data_file:s0 /data/floworkos 2>/dev/null || true"
 
 echo "[7/7] Restarting Flowork Sovereign services..."
 $ADB shell "killall flowork-connector 2>/dev/null || true"

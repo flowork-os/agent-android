@@ -1717,42 +1717,50 @@
                     container.innerHTML = '<div style="color:var(--text-muted);font-size:11px;text-align:center;padding:20px;">Belum ada riwayat chat.</div>';
                     return;
                 }
-                container.innerHTML = list.map(item => `
-                    <div class="session-card" onclick="resumeSession('${item.sessionId}')">
-                        <div>
-                            <div class="session-title">${escapeHtml(item.summary || 'Session ' + item.sessionId.substring(0,8))}</div>
-                            <div class="session-meta">${item.dateFormatted} • ${item.messageCount} messages</div>
+                container.innerHTML = list.map(item => {
+                    const sid = item.sessionId || '';
+                    const title = item.title || item.summary || ('Session ' + (sid.length > 8 ? sid.substring(0, 8) : sid));
+                    const date = item.dateFormatted || item.date || '';
+                    const count = item.messageCount || 0;
+                    const target = (item.filename || sid).replace(/'/g, "\\'");
+                    return `
+                    <div class="session-card" onclick="resumeSession('${target}')">
+                        <div style="flex:1;min-width:0;padding-right:8px;">
+                            <div class="session-title">${escapeHtml(title)}</div>
+                            <div class="session-meta">${escapeHtml(date)} • ${count} messages</div>
                         </div>
-                        <button class="del-btn" onclick="event.stopPropagation(); deleteSession('${item.sessionId}')" title="Hapus sesi">🗑️</button>
-                    </div>
-                `).join('');
+                        <button class="del-btn" onclick="event.stopPropagation(); deleteSession('${target}')" title="Hapus sesi">🗑️</button>
+                    </div>`;
+                }).join('');
             } catch (e) {
                 container.innerHTML = `<div style="color:#ff4757;font-size:11px;">Error parsing history: ${escapeHtml(e.message)}</div>`;
             }
         }
 
-        function resumeSession(sid) {
-            currentSessionId = sid;
+        function resumeSession(target) {
+            currentSessionId = target;
             closeHistoryDrawer();
-            if (window.Android && window.Android.getSessionData) {
+            if (window.Android && (window.Android.loadSessionData || window.Android.getSessionData)) {
                 try {
-                    const raw = window.Android.getSessionData(sid);
+                    const raw = window.Android.loadSessionData ? window.Android.loadSessionData(target) : window.Android.getSessionData(target);
                     const turns = JSON.parse(raw);
                     const stream = document.getElementById("chatStream");
-                    stream.innerHTML = '';
-                    turns.forEach(t => {
-                        appendMsg(t.type === 'user' ? "ARCHITECT" : "MR. FLOW", t.content || "", t.type === 'user');
-                    });
+                    if (turns && turns.length > 0) {
+                        stream.innerHTML = '';
+                        turns.forEach(t => {
+                            appendMsg(t.type === 'user' ? "ARCHITECT" : "MR. FLOW", t.content || "", t.type === 'user');
+                        });
+                    }
                 } catch (e) {
                     console.error("Resume error:", e);
                 }
             }
         }
 
-        function deleteSession(sid) {
+        function deleteSession(target) {
             if (window.Android && window.Android.deleteSession) {
                 if (confirm("Hapus sesi percakapan ini dari sistem?")) {
-                    window.Android.deleteSession(sid);
+                    window.Android.deleteSession(target);
                     loadHistorySessions();
                 }
             }
