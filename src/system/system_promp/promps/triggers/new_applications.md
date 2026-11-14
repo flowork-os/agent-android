@@ -13,8 +13,8 @@ Triggered when designing, scaffolding, or synthesizing new sovereign application
   - Mobile: Compose Multiplatform or Flutter.
   - Games: HTML/CSS/JS (Three.js for 3D).
   - CLIs: Python or Go / Rust.
-- **Territory Invariant:** All native desktop apps MUST target `/opt/floworkos/apps/<app_id>/` with `.desktop` files in `/usr/share/applications/`.
+- **Territory Invariant:** All native desktop apps MUST target `/data/floworkos/apps/<app_id>/` with `.desktop` files in `/usr/share/applications/`.
 
 ## 3. Strict Prohibitions
-- NEVER scaffold apps in arbitrary directories outside `/opt/floworkos/apps/`.
+- NEVER scaffold apps in arbitrary directories outside `/data/floworkos/apps/`.
 - NEVER leave incomplete stub buttons with non-functional empty callbacks.

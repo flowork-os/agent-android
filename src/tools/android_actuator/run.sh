@@ -4,15 +4,53 @@ while IFS= read -r line || [ -n "$line" ]; do
   INPUT="${INPUT}${line}"
 done
 
-ACTION=$(echo "$INPUT" | grep -o '"action"[^,}]*' | cut -d'"' -f4)
-X=$(echo "$INPUT" | grep -o '"x"[^,}]*' | tr -dc '0-9')
-Y=$(echo "$INPUT" | grep -o '"y"[^,}]*' | tr -dc '0-9')
-X2=$(echo "$INPUT" | grep -o '"x2"[^,}]*' | tr -dc '0-9')
-Y2=$(echo "$INPUT" | grep -o '"y2"[^,}]*' | tr -dc '0-9')
-DUR=$(echo "$INPUT" | grep -o '"duration_ms"[^,}]*' | tr -dc '0-9')
-KEYCODE=$(echo "$INPUT" | grep -o '"keycode"[^,}]*' | tr -dc '0-9')
-PKG=$(echo "$INPUT" | grep -o '"package"[^,}]*' | cut -d'"' -f4)
-TXT=$(echo "$INPUT" | grep -o '"text"[^,}]*' | cut -d'"' -f4)
+ACTION=""
+PKG=""
+TXT=""
+X=""
+Y=""
+X2=""
+Y2=""
+DUR=""
+KEYCODE=""
+
+if [ -n "$INPUT" ]; then
+  TMP=$(mktemp)
+  printf '%s' "$INPUT" > "$TMP"
+  SEP=$(printf '\037')
+  RES=$(sqlite3 -separator "$SEP" "" "
+    SELECT 
+      coalesce(json_extract(readfile('$TMP'), '$.action'), ''),
+      coalesce(json_extract(readfile('$TMP'), '$.package'), ''),
+      coalesce(json_extract(readfile('$TMP'), '$.text'), ''),
+      coalesce(json_extract(readfile('$TMP'), '$.x'), ''),
+      coalesce(json_extract(readfile('$TMP'), '$.y'), ''),
+      coalesce(json_extract(readfile('$TMP'), '$.x2'), ''),
+      coalesce(json_extract(readfile('$TMP'), '$.y2'), ''),
+      coalesce(json_extract(readfile('$TMP'), '$.duration_ms'), ''),
+      coalesce(json_extract(readfile('$TMP'), '$.keycode'), '');
+  " 2>/dev/null)
+  rm -f "$TMP"
+
+  if [ -n "$RES" ]; then
+    IFS="$SEP" read -r ACTION PKG TXT X Y X2 Y2 DUR KEYCODE <<EOF
+$RES
+EOF
+  fi
+fi
+
+# Fallback extraction if sqlite3 extraction did not set ACTION
+if [ -z "$ACTION" ]; then
+  ACTION=$(echo "$INPUT" | grep -o '"action"[^,}]*' | cut -d'"' -f4)
+  PKG=$(echo "$INPUT" | grep -o '"package"[^,}]*' | cut -d'"' -f4)
+  TXT=$(echo "$INPUT" | grep -o '"text"[^,}]*' | cut -d'"' -f4)
+  X=$(echo "$INPUT" | grep -o '"x"[^,}]*' | tr -dc '0-9')
+  Y=$(echo "$INPUT" | grep -o '"y"[^,}]*' | tr -dc '0-9')
+  X2=$(echo "$INPUT" | grep -o '"x2"[^,}]*' | tr -dc '0-9')
+  Y2=$(echo "$INPUT" | grep -o '"y2"[^,}]*' | tr -dc '0-9')
+  DUR=$(echo "$INPUT" | grep -o '"duration_ms"[^,}]*' | tr -dc '0-9')
+  KEYCODE=$(echo "$INPUT" | grep -o '"keycode"[^,}]*' | tr -dc '0-9')
+fi
 
 case "$ACTION" in
   launch)
@@ -56,9 +94,14 @@ case "$ACTION" in
     fi
     ;;
   text)
-    ESC_TXT=$(echo "$TXT" | sed 's/ /%s/g')
-    input text "$ESC_TXT"
-    echo "{\"success\":true,\"action\":\"text\",\"typed\":\"$TXT\"}"
+    if [ -n "$TXT" ]; then
+      ESC_TXT=$(echo "$TXT" | sed 's/ /%s/g')
+      input text "$ESC_TXT"
+      ESCAPED_RESP=$(echo "$TXT" | sed 's/"/\\"/g')
+      echo "{\"success\":true,\"action\":\"text\",\"typed\":\"$ESCAPED_RESP\"}"
+    else
+      echo "{\"success\":false,\"error\":\"Missing text parameter\"}"
+    fi
     ;;
   key)
     if [ -n "$KEYCODE" ]; then
@@ -77,7 +120,7 @@ case "$ACTION" in
     fi
     ;;
   battery)
-    BAT=$(dumpsys battery | grep -E 'level|status|health|temperature|voltage')
+    BAT=$(dumpsys battery | grep -E 'level|status|health|temperature|voltage' | tr '\n' ' ' | sed 's/"/\\"/g')
     echo "{\"success\":true,\"battery\":\"$BAT\"}"
     ;;
   info)

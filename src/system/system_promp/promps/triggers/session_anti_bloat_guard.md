@@ -10,6 +10,6 @@ Applies when running shell commands, executing search tools, parsing session JSO
 - **Pre-Emptive Intercept Compliance:** Every tool invocation MUST provide all required schema parameters (`goal`, `reason`, `keywords` with at least 5 keywords) on every call to prevent Intercept Gate rejection loops and frozen turns.
 
 ## 3. Strict Prohibitions
-- NEVER execute recursive grep across `/opt/floworkos/` or `$HOME` without explicitly excluding `history/` and `tmp/`.
+- NEVER execute recursive grep across `/data/floworkos/` or `$HOME` without explicitly excluding `history/` and `tmp/`.
 - NEVER permit uncompacted tool outputs exceeding 50 KB into session history.
 - NEVER loop on tool failures without providing valid `goal`, `reason`, and `keywords`.

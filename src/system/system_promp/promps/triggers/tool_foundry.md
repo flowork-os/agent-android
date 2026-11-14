@@ -1,7 +1,7 @@
 # 🛠️ PASSIVE TRIGGER: DYNAMIC TOOL FOUNDRY DOCTRINE
 * **Context**: The active directive involves creating, synthesizing, testing, or registering new tools for Flowork OS.
 * **Mandatory Invariants**:
-  1. All new tools must be authored in `/opt/floworkos/tools/<tool_name>/` adhering strictly to the Sovereign TDK format (`manifest.json`, executable runner, and optional `SKILL.md`).
+  1. All new tools must be authored in `/data/floworkos/tools/<tool_name>/` adhering strictly to the Sovereign TDK format (`manifest.json`, executable runner, and optional `SKILL.md`).
   2. The runner must read JSON parameters from `stdin` and write JSON to `stdout`.
   3. Every tool must undergo staging in `/tmp/foundry/<tool_name>/` and achieve **Exit Code 0** before atomic promotion.
   4. Non-core tools must use `"activation": "conditional"` with at least 4 specific keywords to prevent token bloat.

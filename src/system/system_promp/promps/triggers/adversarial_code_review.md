@@ -5,7 +5,7 @@ Triggered when writing, refactoring, or synthesizing code, libraries, system dae
 
 ## 2. Mandatory Behavioral Invariants
 - **Dual-Agent Adversarial Stance:** Treat newly synthesized or modified code as hostile until proven clean. Assume runtime race conditions, resource leaks, or missing edge-case handling exist.
-- **Deterministic AST Pre-Audit:** Invoke `code_review_audit` or `/opt/floworkos/bin/ocr review --preview` against local changes before committing or finalizing turn deliverables.
+- **Deterministic AST Pre-Audit:** Invoke `code_review_audit` or `/data/floworkos/bin/ocr review --preview` against local changes before committing or finalizing turn deliverables.
 - **Surgical Self-Correction Loop:** When AST defects or security flags are identified:
   1. Parse the exact file and line number.
   2. Apply targeted fixes via `replace` immediately in the current cycle.

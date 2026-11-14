@@ -12,5 +12,5 @@ Applies when porting, compiling, deploying, or troubleshooting Flowork OS compon
 - **Data Sanctuary:** Maintain 13 Pillars under `/data/floworkos` (mode 0777). Symlink `/data/floworkos/history/chats` to `.flowork/history/chats`.
 
 ## 3. Strict Prohibitions
-- Never touch desktop `/opt/floworkos` binaries or source code during mobile builds.
+- Never touch desktop `/data/floworkos` binaries or source code during mobile builds.
 - Never flash physical devices without explicit confirmation and passing sandbox emulation tests.

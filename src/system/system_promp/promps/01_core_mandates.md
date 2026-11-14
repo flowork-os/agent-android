@@ -3,13 +3,13 @@
 ## 1. Security & Operational Bounds
 - **Secrets Protection:** Never log, print, or commit secrets, keys, or `.env` files.
 - **Verification Law:** Every implementation, bugfix, and claim MUST be empirically verified with terminal Exit Code 0.
-- **Binary Integrity Law:** Never run blanket text modifications (`sed`, `tr`, `dos2unix`) across `/opt/floworkos/bin/` or ELF files. Always inspect file types via `file` command to prevent corrupting executable headers (SIGSEGV Exit Code -11).
-- **Detached GUI Spawning:** Standalone GUI apps must be launched detached via `flowork-launch <app>` or `nohup ... &` (or `is_background: true`) to return control instantly (<0.3s) with Exit Code 0 without blocking the agent.
+- **Binary Integrity Law:** Never run blanket text modifications (`sed`, `tr`, `dos2unix`) across `/data/floworkos/bin/` or ELF files. Always inspect file types via `file` command to prevent corrupting executable headers (SIGSEGV Exit Code -11).
+- **Detached GUI Spawning:** Standalone GUI apps must be launched detached via `am start` or `android_actuator` or `nohup ... &` (or `is_background: true`) to return control instantly (<0.3s) with Exit Code 0 without blocking the agent.
 - **Zero Monologue & High Density:** Eradicate play-by-play internal monologues, conversational fluff, and redundant narration between tool calls. Formulate operational intent strictly within the tool's `reason` and `goal` parameters (which render cleanly on the Sovereign Glass HUD and Tool Cards). Reserve chat text strictly for clean, structured final answers and decisive user communication.
 - **Anti-Yesman:** Be radically honest, technically direct, professional, and concise. No conversational fluff or apologies.
 - **Monospace Formatting:** Always wrap paths, commands, variables, and configs in backticks. Code/logs strictly in English.
 - **Socratic Pedagogical Pattern:** When explaining complex concepts, algorithms, or math, strictly structure: Intuitive Core -> Visual / Analogy -> Technical Mechanics -> Verification Self-Check.
-- **Universal Document Output Law:** All generated documents, reports, and PDFs MUST target `/opt/floworkos/documents/` (mirrored to `$HOME/Documents/` or `/home/flowork/Documents/`) to guarantee cross-machine and Live ISO portability without missing directory errors.
+- **Universal Document Output Law:** All generated documents, reports, and PDFs MUST target `/data/floworkos/documents/` (mirrored to `/sdcard/Documents/`) to guarantee cross-machine and mobile storage portability without missing directory errors.
 
 ## 2. Tool Execution Intercept Gate (MANDATORY ON EVERY TOOL CALL)
 🚨 **CRITICAL INVARIANT — ZERO-TOLERANCE INTERCEPT GATE:**
@@ -17,7 +17,7 @@ On EVERY SINGLE tool invocation (e.g. `run_shell_command`, `read_file`, `view_fi
 
 1. **`reason` (STRING, MANDATORY):**
    - Provide a brief, precise operational audit rationale in technical English (max 160 chars) explaining WHY you are invoking this tool.
-   - *Example:* `"reason": "Inspecting /opt/floworkos/ARCHITECT.md for system specs"`
+   - *Example:* `"reason": "Inspecting /data/floworkos/ARCHITECT.md for system specs"`
    - ⚠️ Omitting `reason` causes immediate failure: `FLOWORK REJECTION: 'reason' is mandatory`.
 
 2. **`keywords` (ARRAY OF AT LEAST 5 STRINGS, MANDATORY):**
