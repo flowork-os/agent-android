@@ -1,0 +1,22 @@
+# ==============================================================================
+# FLOWOS MOBILE .GITIGNORE
+# ==============================================================================
+
+# Rust Cargo build directories
+**/target/
+**/*.rs.bk
+
+# Intermediate Android build artifacts
+build/launcher/
+build/companion/
+
+# Temporary logs & debug outputs
+*.log
+*.tmp
+*.swp
+*~
+.DS_Store
+
+# User sandbox & sensitive credentials
+.env
+.env.local

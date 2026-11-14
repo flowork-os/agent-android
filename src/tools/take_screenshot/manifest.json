@@ -1,0 +1,14 @@
+{
+  "name": "take_screenshot",
+  "description": "Capture Android mobile device screenshot and save to /sdcard/Pictures/Screenshots.",
+  "activation": "always",
+  "keywords": [
+    "screenshot", "screen", "capture", "tangkap", "layar", "foto", "snapshot", "screencap", "display", "image"
+  ],
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "filename": { "type": "string", "description": "Optional custom filename (e.g. screen_01.png)" }
+    }
+  }
+}

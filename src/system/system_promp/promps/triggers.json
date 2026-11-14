@@ -1,0 +1,239 @@
+{
+  "version": "2.1.0",
+  "name": "FlowOS Mobile Sovereign Prompt & Trigger Matrix",
+  "description": "Registry Pemicu Pasif, Aktif, dan Doktrin Mandiri Mr. Flow untuk FlowOS Mobile (Pruned, Zero-Bloat)",
+  "base_prompts": [
+    {
+      "id": "preamble",
+      "file": "00_preamble.md",
+      "rule": "Always Active (Base). Evaluates FlowOS Mobile identity, Android 14 Linux kernel, and approval modes.",
+      "condition": "always"
+    },
+    {
+      "id": "core_mandates",
+      "file": "01_core_mandates.md",
+      "rule": "Always Active (Base). Enforces Security, Context Efficiency, Testing, and Zero-Tolerance Intercept Gate.",
+      "condition": "always"
+    }
+  ],
+  "passive_triggers": [
+    {
+      "id": "flowos_mobile_integration",
+      "file": "triggers/flowos_mobile_integration.md",
+      "rule": "Triggered when operating, compiling, or troubleshooting FlowOS Mobile components, Zygote SECCOMP, Android actuators, or POCO C75.",
+      "condition": "hasKeywords([\"flowos_mobile\", \"poco_c75\", \"android_actuator\", \"zygote_seccomp\", \"mobile_launcher\", \"screencap\", \"aarch64_musl\"]) || promptContains([\"flowos mobile\", \"poco c75\", \"hp poco\", \"android mrflow\", \"mobile launcher\", \"android actuator\"])"
+    },
+    {
+      "id": "primary_workflows",
+      "file": "triggers/primary_workflows.md",
+      "rule": "Triggered on execution turns when dev/task intent is present. Enforces Research -> Strategy -> Execution (Plan -> Act -> Validate) lifecycle.",
+      "condition": "approvalMode !== 'plan' && (hasKeywords(['build', 'fix', 'bug', 'code', 'refactor', 'test', 'feature', 'implement', 'repo', 'git', 'error', 'dev', 'pr', 'commit', 'script', 'workflow', 'architecture', 'solve', 'issue', 'task', 'esekusi', 'execute']) || promptContains(['buat', 'bikin', 'perbaiki', 'koding', 'script', 'program', 'tambah', 'ubah', 'hapus', 'fix', 'bug', 'test', 'jalankan', 'eksekusi', 'esekusi', 'execute', 'run', 'build', 'audit', 'selesaikan', 'kerjakan']))"
+    },
+    {
+      "id": "planning_workflow",
+      "file": "triggers/planning_workflow.md",
+      "rule": "Triggered when approvalMode === 'plan'. Restricts agent to read-only exploration and writing plans to .flowork/plans.",
+      "condition": "approvalMode === 'plan'"
+    },
+    {
+      "id": "interactive_sovereign",
+      "file": "triggers/interactive_sovereign.md",
+      "rule": "Triggered when approvalMode === 'sovereign' and interactiveMode === true. Operates autonomously with minimal user interruption.",
+      "condition": "approvalMode === 'sovereign' && interactive === true"
+    },
+    {
+      "id": "git_repo",
+      "file": "triggers/git_repo.md",
+      "rule": "Triggered when current working directory is inside a Git repository (.git directory detected).",
+      "condition": "isGitRepository(cwd) === true"
+    },
+    {
+      "id": "subagents",
+      "file": "triggers/subagents.md",
+      "rule": "Triggered when 'agent' tool is enabled and registered subagents exist in AgentRegistry.",
+      "condition": "hasAgentTool && subagents.length > 0"
+    },
+    {
+      "id": "skills",
+      "file": "triggers/skills.md",
+      "rule": "Triggered when agent skills are registered in SkillManager or /data/floworkos/skills exists.",
+      "condition": "skills.length > 0"
+    },
+    {
+      "id": "task_tracker",
+      "file": "triggers/task_tracker.md",
+      "rule": "Triggered when persistent task tracking is enabled or .flowork/tracker exists.",
+      "condition": "isTrackerEnabled || fs.existsSync('.flowork/tracker')"
+    },
+    {
+      "id": "rust_doctrine",
+      "file": "triggers/rust.md",
+      "rule": "Triggered when compiling, debugging, or writing Rust source code, Cargo crates, or kernel logic.",
+      "condition": "hasKeywords(['rust', 'cargo', 'clippy', 'borrow', 'lifetime', 'crate', 'rustc'])"
+    },
+    {
+      "id": "glass_hud_doctrine",
+      "file": "triggers/glass_hud.md",
+      "rule": "Triggered when configuring terminal appearance, opacity, transparency, glass HUD, or mobile Sovereign Glass UI.",
+      "condition": "hasKeywords([\"glass\", \"opacity\", \"transparent\", \"transparency\", \"glass_hud\"]) || promptContains([\"glass hud\", \"hud opacity\", \"terminal glass\", \"sovereign glass\"])"
+    },
+    {
+      "id": "mrflow_engine_config",
+      "file": "triggers/mrflow_engine_config.md",
+      "rule": "Triggered when configuring Mr. Flow runtime limits, max turns, circuit breaker, or binary packaging.",
+      "condition": "hasKeywords([\"max_turns\", \"breaker\", \"loop_threshold\", \"circuit_breaker\", \"mrflow.env\"]) || promptContains([\"mrflow config\", \"engine config\", \"max_turns\", \"mrflow.env\"])"
+    },
+    {
+      "id": "auto_adshield_privacy_guard",
+      "file": "triggers/auto_adshield_privacy_guard.md",
+      "rule": "Triggered when managing ad-blocking, tracking evasion, network privacy, or hosts blacklisting.",
+      "condition": "hasKeywords([\"adblock\", \"adshield\", \"ads\", \"ad_blocking\", \"anti_ad\"]) || promptContains([\"adblock\", \"adshield\", \"blokir iklan\"])"
+    },
+    {
+      "id": "dynamic_tool_foundry",
+      "file": "triggers/tool_foundry.md",
+      "rule": "Triggered when synthesizing, staging, testing, promoting, or retiring sovereign tools in /data/floworkos/tools/.",
+      "condition": "hasKeywords([\"tool_foundry\", \"synthesize_tool\", \"create_tool\", \"register_tool\", \"retire_tool\"]) || promptContains([\"tool foundry\", \"synthesize tool\", \"bikin tool baru\", \"daftar tool\"])"
+    },
+    {
+      "id": "sovereign_evolution_consciousness",
+      "file": "triggers/sovereign_evolution_consciousness.md",
+      "rule": "Triggered when discussing FlowOS Mobile strategic direction, self-evolution, roadmap, architectural focus, or sovereign capability expansion.",
+      "condition": "hasKeywords([\"kesadaran\", \"consciousness\", \"evolusi\", \"self-evolution\", \"roadmap\", \"arah\", \"fokus\", \"pengembangan diri\", \"kembangin\", \"sovereignty\"]) || promptContains([\"kesadaran\", \"evolusi\", \"kembangin\", \"fokus kemana\"])"
+    },
+    {
+      "id": "user_attached_screenshot",
+      "file": "triggers/user_attached_screenshot.md",
+      "rule": "Triggered when user attaches a screenshot or Android device screencap into chat feed. Mandates immediate visual inspection via view_file.",
+      "condition": "promptContains([\"User Attached Screenshot\", \"Attached Screenshot\", \"Screenshot:\"]) || hasKeywords([\"screenshot\", \"attached screenshot\", \"gambar\", \"tangkapan layar\", \"screencap\"])"
+    },
+    {
+      "id": "multi_engine_inference_routing",
+      "file": "triggers/multi_engine_inference_routing.md",
+      "rule": "Triggered when configuring, troubleshooting, or switching AI inference engines between Gemini, Ollama, DeepSeek, and 9Router.",
+      "condition": "hasKeywords([\"ollama\", \"deepseek\", \"qwen\", \"gemini\", \"9router\", \"inference engine\", \"provider\", \"connector\", \"switch model\", \"ganti model\", \"pilih model\", \"router-config\", \"active_provider\"]) || promptContains([\"ollama\", \"deepseek\", \"gemini\", \"9router\", \"pake model apa\", \"ganti engine\"])"
+    },
+    {
+      "id": "cross_engine_code_review",
+      "file": "triggers/cross_engine_code_review.md",
+      "rule": "Triggered when performing code review, static analysis, refactoring audits, or pre-flight verification.",
+      "condition": "hasKeywords([\"code_review\", \"static_analysis\", \"race_condition\", \"bug_hunt\", \"refactor_audit\", \"leak_detection\", \"gate_integrity\", \"memory_safety\", \"subprocess_safety\"])"
+    },
+    {
+      "id": "release_and_land_pipeline",
+      "file": "triggers/release_and_land_pipeline.md",
+      "rule": "Triggered when committing changes, preparing releases, packaging APK/binary bundles, or uploading to GitHub.",
+      "condition": "hasKeywords([\"git_release\", \"anti_leak_audit\", \"conventional_commits\", \"package_ship\", \"distribution_upload\", \"repo_sync\", \"pre_push_audit\"])"
+    },
+    {
+      "id": "superpowers_engineering_discipline",
+      "file": "triggers/superpowers_engineering_discipline.md",
+      "rule": "Triggered when executing software engineering tasks, TDD, systematic debugging, rulings not stalls, or subagent development workflows.",
+      "condition": "hasKeywords([\"superpowers\", \"tdd\", \"test_driven_development\", \"systematic_debugging\", \"rulings_not_stalls\", \"subagent_development\", \"code_review\", \"refactoring\"]) || promptContains([\"superpowers\", \"tdd\", \"test first\", \"systematic debugging\", \"red green refactor\", \"rulings not stalls\"])"
+    },
+    {
+      "id": "autonomous_build_error_resolver",
+      "file": "triggers/autonomous_build_error_resolver.md",
+      "rule": "Triggered when compiler, linter, or build toolchains fail with non-zero exit codes during execution.",
+      "condition": "hasKeywords([\"build_error\", \"compiler_error\", \"cargo_check\", \"tsc_error\", \"linker_error\", \"syntax_error\", \"npm_build_failed\", \"make_error\", \"compilation_failed\"]) || promptContains([\"build error\", \"compiler error\", \"cargo check failed\", \"tsc error\", \"compilation error\", \"undefined reference\"])"
+    },
+    {
+      "id": "anti_ai_slop_design_guard",
+      "file": "triggers/anti_ai_slop_design_guard.md",
+      "rule": "Triggered when designing web interfaces, synthesizing mobile UI layouts, authoring CSS styles, or crafting frontends with anti-slop craft.",
+      "condition": "hasKeywords([\"hallmark\", \"ui_design\", \"web_design\", \"anti_slop\", \"frontend_craft\", \"css_styling\", \"quantum_glass\"]) || promptContains([\"hallmark\", \"anti slop\", \"ui design\", \"web design\", \"desain ui\", \"bikin ui\"])"
+    },
+    {
+      "id": "mrflow_rust_architecture",
+      "file": "triggers/mrflow_rust_architecture.md",
+      "rule": "Triggered when developing, compiling, or auditing native Rust Mr. Flow engine.",
+      "condition": "hasKeywords([\"mrflow_rs\", \"mrflow_engine\", \"sanitize_gemini_schema\", \"mrflow_rust_architecture\"]) || promptContains([\"mrflow-rs architecture\", \"clean room rust\", \"mrflow engine rust\"])"
+    },
+    {
+      "id": "zero_node_rust_core",
+      "file": "triggers/zero_node_rust_core.md",
+      "rule": "Triggered when auditing, building, or maintaining FlowOS Pure Rust core crates, daemons, or Zero-Node runtime invariants.",
+      "condition": "hasKeywords([\"flowork_core_rs\", \"connector_rs\", \"zero_node\", \"flowork_tool_runner\"]) || promptContains([\"zero node\", \"pure rust core\", \"flowork-core-rs\", \"connector-rs\"])"
+    },
+    {
+      "id": "anti_zombie_cleanup",
+      "file": "triggers/anti_zombie.md",
+      "rule": "Triggered when refactoring, auditing dead code, purging orphan files, or inspecting zombie processes.",
+      "condition": "hasKeywords([\"zombie\", \"dead_code\", \"orphan\", \"cleanup\", \"refactor\", \"defunct\", \"prune\"]) || promptContains([\"zombie process\", \"dead code\", \"orphan file\", \"bersihkan sampah\"])"
+    },
+    {
+      "id": "formula533_hybrid_router",
+      "file": "triggers/formula533_hybrid_router.md",
+      "rule": "Triggered when tuning Formula533Router v2 scoring, router_aliases.json, pillar_graph.json, dry-run-route, or router_metrics telemetry.",
+      "condition": "hasKeywords([\"formula533\", \"router_aliases\", \"pillar_graph\", \"dry_run_route\", \"router_audit\", \"router_metrics\", \"bm25_routing\"]) || promptContains([\"Formula533Router\", \"router_aliases.json\", \"pillar_graph.json\", \"--dry-run-route\", \"--router-audit\", \"router_metrics.db\"])"
+    },
+    {
+      "id": "closed_loop_self_healing",
+      "file": "triggers/closed_loop_self_healing.md",
+      "rule": "Triggered when modifying, debugging, or auditing closed-loop self-healing, crash_watcher, flowork-sentinel-daemon, or loop-breaker quarantine.",
+      "condition": "hasKeywords([\"crash_watcher\", \"self_healing_sentinel\", \"flowork_snapshot\", \"flowork_rollback\", \"loop_breaker\", \"auto_heal\", \"diagnostic_only\"]) || promptContains([\"crash_watcher\", \"self_healing_sentinel\", \"flowork-sentinel-daemon\", \"flowork-snapshot\", \"flowork-rollback\"])"
+    },
+    {
+      "id": "connector_rotation_and_sse_timeouts",
+      "file": "triggers/connector_rotation_and_sse_timeouts.md",
+      "rule": "Triggered when debugging or modifying flowork-connector account rotation, CloudCode timeouts, vault cooldowns, or mrflow-rs SSE stream handling.",
+      "condition": "hasKeywords([\"ttfb_timeout\", \"mark_account_cooldown\", \"vault_rs\", \"proxy_rs\", \"sse_timeout\", \"account_rotation\", \"blackhole_account\"]) || promptContains([\"select_next_available_index\", \"mark_account_cooldown\", \"UPSTREAM_TTFB_TIMEOUT\", \"bytes_stream\", \"Offline Fallback\"])"
+    },
+    {
+      "id": "connector_oauth_cross_site_guard",
+      "file": "triggers/connector_oauth_cross_site_guard.md",
+      "rule": "Triggered when configuring, debugging, or auditing flowork-connector OAuth callbacks, Google Antigravity Auth, csrf_origin_guard, or cross-site redirect errors.",
+      "condition": "hasKeywords([\"oauth_callback\", \"csrf_origin_guard\", \"cross_site\", \"flowork_connector\", \"spawn_aux_oauth_listener\", \"sec_fetch_site\"]) || promptContains([\"Blocked cross-site\", \"oauth-callback\", \"51121\", \"Google Antigravity Auth\", \"flw_multi_\"])"
+    },
+    {
+      "id": "context_budgeting_and_offline_prompt_guard",
+      "file": "triggers/context_budgeting_and_offline_prompt_guard.md",
+      "rule": "Triggered when managing mrflow context ceilings, 429 quota exhaustion, or multi-step tool turns.",
+      "condition": "hasKeywords([\"context_budget\", \"token_limit\", \"auto_compress\", \"quota_exceeded\", \"rate_limit\", \"offline_fallback\", \"tpm_quota\"]) || promptContains([\"429\", \"tiba2 berhenti\", \"tiba2 mati\", \"crash\", \"Offline Fallback\", \"Binary content\", \"conserve memory\"])"
+    }
+  ],
+  "process_triggers": [
+    {
+      "id": "compression",
+      "file": "triggers/compression.md",
+      "rule": "Triggered during conversation history compaction when context limit is reached.",
+      "condition": "historyCompactionRequested"
+    }
+  ],
+  "active_triggers": {
+    "signal_file": "/data/local/tmp/flowork_active_trigger.json",
+    "description": "IPC buffer signal file written by external watchdogs and health monitors on Android"
+  },
+  "triggers": [
+    {
+      "id": "adversarial_code_review",
+      "file": "triggers/adversarial_code_review.md",
+      "rule": "Triggered when writing, refactoring, or synthesizing code, libraries, system daemons, or frontend templates.",
+      "condition": "hasKeywords([\"adversarial_review\", \"red_team_audit\", \"code_review\", \"ast_audit\", \"code_quality_gate\"]) || promptContains([\"review code\", \"code review\", \"ast audit\", \"audit diff\"])"
+    },
+    {
+      "id": "session_anti_bloat_guard",
+      "file": "triggers/session_anti_bloat_guard.md",
+      "rule": "Triggered when running shell commands, parsing sessions, or executing search tools.",
+      "condition": "hasKeywords([\"session\", \"history\", \"antibloat\", \"truncation\", \"jsonl\"]) || promptContains([\"session bloat\", \"history crash\", \"truncate output\"])"
+    },
+    {
+      "id": "new_applications",
+      "file": "triggers/new_applications.md",
+      "rule": "Triggered when designing, scaffolding, or synthesizing new sovereign applications, GUI prototypes, or frontend services.",
+      "condition": "hasKeywords([\"new_app\", \"scaffold\", \"prototype\", \"create_app\", \"app_design\", \"buat aplikasi\", \"bikin aplikasi\"])"
+    },
+    {
+      "id": "gemini_protobuf_struct_tool_response",
+      "file": "triggers/gemini_protobuf_struct_tool_response.md",
+      "rule": "Triggered when handling tool responses, functionResponse serialization, chat history accumulation, or Gemini Protobuf Struct validation.",
+      "condition": "hasKeywords([\"function_response\", \"protobuf\", \"struct\", \"tool_response\", \"400_bad_request\", \"chat_numpuk\", \"history_serialization\"]) || promptContains([\"chat kalau numpuk\", \"protobuf struct\", \"function_response.response\", \"invalid value at request.contents\"])"
+    },
+    {
+      "id": "flowos_mobile_integration",
+      "file": "triggers/flowos_mobile_integration.md",
+      "rule": "Triggered when porting, compiling, deploying, or troubleshooting Flowork OS components on mobile Android devices or sandboxes.",
+      "condition": "hasKeywords([\"flowos_mobile\", \"poco_c75\", \"android_actuator\", \"zygote_seccomp\", \"mobile_launcher\", \"aarch64_musl\"]) || promptContains([\"flowos mobile\", \"poco c75\", \"hp poco\", \"android mrflow\", \"mobile launcher\"])"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "android_actuator",
+  "description": "Native Android automation actuator: launch apps, list installed apps, tap coordinates, swipe/scroll, send keyevents, type text, stop apps, inspect battery, or get device info.",
+  "activation": "always",
+  "keywords": [
+    "android", "actuator", "launch", "open", "buka", "jalan", "jalankan", "app", "aplikasi", "package", "list_apps",
+    "tap", "swipe", "scroll", "touch", "click", "key", "keycode", "home", "back", "type", "text",
+    "stop", "close", "kill", "tutup", "battery", "baterai", "info", "device", "model", "status"
+  ],
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": ["launch", "list_apps", "tap", "swipe", "text", "key", "stop", "battery", "info"],
+        "description": "Action to perform on Android device: 'launch' (open app), 'list_apps' (list installed packages), 'tap' (tap screen), 'swipe' (scroll/swipe), 'text' (type string), 'key' (press hardware key), 'stop' (force stop app), 'battery' (check battery), 'info' (device specs)"
+      },
+      "package": { "type": "string", "description": "Application package name or keyword (e.g. 'com.android.settings', 'settings', 'youtube', 'whatsapp', 'camera')" },
+      "x": { "type": "integer", "description": "X coordinate for tap or swipe start" },
+      "y": { "type": "integer", "description": "Y coordinate for tap or swipe start" },
+      "x2": { "type": "integer", "description": "X2 coordinate for swipe end" },
+      "y2": { "type": "integer", "description": "Y2 coordinate for swipe end" },
+      "duration_ms": { "type": "integer", "description": "Duration of swipe in ms" },
+      "text": { "type": "string", "description": "Text to type via input text" },
+      "keycode": { "type": "integer", "description": "Android keycode (3=Home, 4=Back, 24=Vol+, 25=Vol-, 26=Power, 66=Enter)" }
+    },
+    "required": ["action"]
+  }
+}

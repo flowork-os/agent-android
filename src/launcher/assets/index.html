@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FlowOS Sovereign Launcher</title>
+    <style>
+        :root {
+            --bg-base: #050608;
+            --bg-card: rgba(14, 20, 26, 0.85);
+            --bg-glass: rgba(10, 16, 22, 0.75);
+            --border-green: rgba(0, 255, 102, 0.28);
+            --border-green-glow: rgba(0, 255, 102, 0.6);
+            --border-cyan: rgba(0, 242, 254, 0.35);
+            --border-cyan-glow: rgba(0, 242, 254, 0.6);
+            --text-main: #e2fae5;
+            --text-muted: #849e8a;
+            --green-matrix: #00ff66;
+            --cyan-matrix: #00f2fe;
+            --red-warn: #ff4757;
+            --amber-warn: #ffa502;
+            --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, var(--font-mono), sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Top Bar */
+        .top-hud {
+            padding: 24px 16px 10px 16px;
+            background: linear-gradient(180deg, rgba(5,6,8,0.98) 0%, rgba(5,6,8,0.85) 100%);
+            border-bottom: 1px solid rgba(0, 255, 102, 0.15);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            z-index: 10;
+        }
+        .clock-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+        .digital-clock {
+            font-size: 34px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: #ffffff;
+            font-family: var(--font-mono);
+        }
+        .top-actions {
+            display: flex;
+            gap: 6px;
+        }
+        .top-btn {
+            background: rgba(18, 26, 22, 0.9);
+            border: 1px solid var(--border-green);
+            color: var(--green-matrix);
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .top-btn:active {
+            background: rgba(0, 255, 102, 0.2);
+        }
+
+        .hud-status-row {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-top: 2px;
+        }
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: rgba(10, 16, 20, 0.85);
+            border: 1px solid var(--border-green);
+            color: var(--green-matrix);
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .status-pill .pulse {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: var(--green-matrix);
+            box-shadow: 0 0 6px var(--green-matrix);
+        }
+
+        /* Nav Tabs */
+        .nav-tabs {
+            display: flex;
+            padding: 0 16px;
+            background: var(--bg-base);
+            border-bottom: 1px solid rgba(0, 255, 102, 0.15);
+            z-index: 10;
+        }
+        .nav-tab {
+            flex: 1;
+            padding: 10px 0;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            font-family: var(--font-mono);
+            letter-spacing: 0.5px;
+            transition: all 0.2s;
+        }
+        .nav-tab.active {
+            color: var(--green-matrix);
+            border-bottom: 2px solid var(--green-matrix);
+        }
+
+        /* Views */
+        .tab-view {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+        .tab-view.active {
+            display: flex;
+        }
+
+        /* Chat View */
+        .chat-stream {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px 14px 90px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .msg-bubble {
+            max-width: 90%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            line-height: 1.5;
+            word-break: break-word;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+        }
+        .msg-bubble.user {
+            align-self: flex-end;
+            background: rgba(0, 255, 102, 0.1);
+            border: 1px solid var(--border-green);
+            color: #ffffff;
+            border-bottom-right-radius: 2px;
+        }
+        .msg-bubble.bot {
+            align-self: flex-start;
+            background: var(--bg-card);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-bottom-left-radius: 2px;
+            font-family: var(--font-mono);
+            color: #f1f5f9;
+        }
+        .sender-badge {
+            font-size: 9.5px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .msg-bubble.user .sender-badge { color: var(--green-matrix); }
+        .msg-bubble.bot .sender-badge { color: var(--cyan-matrix); }
+
+        /* MARKDOWN STYLES */
+        .msg-bubble.bot pre {
+            background: #050911;
+            border: 1px solid rgba(0, 242, 254, 0.2);
+            border-radius: 6px;
+            padding: 8px 10px;
+            margin: 6px 0;
+            overflow-x: auto;
+            font-size: 11.5px;
+            color: #00ff66;
+            font-family: var(--font-mono);
+        }
+        .msg-bubble.bot code.inline-code {
+            background: rgba(0, 242, 254, 0.12);
+            color: #00f2fe;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-size: 11.5px;
+            font-family: var(--font-mono);
+        }
+        .msg-bubble.bot h1, .msg-bubble.bot h2, .msg-bubble.bot h3, .msg-bubble.bot h4 {
+            color: #ffffff;
+            margin: 8px 0 4px 0;
+            font-size: 13.5px;
+        }
+        .msg-bubble.bot ul, .msg-bubble.bot ol {
+            margin: 4px 0 4px 18px;
+            padding: 0;
+        }
+        .msg-bubble.bot blockquote {
+            border-left: 3px solid var(--cyan-matrix);
+            padding-left: 8px;
+            margin: 6px 0;
+            color: #94a3b8;
+        }
+
+        /* ==============================================================================
+           PINNED ACTIVE TASK HUD BAR
+           ============================================================================== */
+        .active-task-bar {
+            position: absolute;
+            bottom: 56px;
+            left: 12px;
+            right: 12px;
+            background: rgba(8, 14, 23, 0.95);
+            border: 1px solid var(--border-cyan);
+            border-radius: 8px;
+            padding: 8px 12px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 18px rgba(0, 242, 254, 0.25);
+            z-index: 20;
+            backdrop-filter: blur(10px);
+            animation: pulseActiveBorder 1.5s infinite alternate;
+        }
+        @keyframes pulseActiveBorder {
+            0% { border-color: rgba(0, 242, 254, 0.3); box-shadow: 0 0 8px rgba(0, 242, 254, 0.2); }
+            100% { border-color: rgba(0, 242, 254, 0.8); box-shadow: 0 0 16px rgba(0, 242, 254, 0.5); }
+        }
+        .active-task-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow: hidden;
+            font-size: 11px;
+            font-family: var(--font-mono);
+        }
+        .active-task-spinner {
+            width: 10px;
+            height: 10px;
+            border: 2px solid rgba(0, 242, 254, 0.3);
+            border-top-color: #00f2fe;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .active-task-cmd {
+            color: #f1f5f9;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 220px;
+        }
+        .active-task-timer {
+            font-size: 10px;
+            color: var(--cyan-matrix);
+            font-weight: 800;
+            font-family: var(--font-mono);
+        }
+
+        /* ==============================================================================
+           FLOWORK OPERATIONAL FOCUS STAGE (THEATER MODE — PARITY WITH DESKTOP MRFLOW)
+           ============================================================================== */
+        .execution-focus-stage {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #060b14;
+            padding: 12px;
+            gap: 10px;
+            overflow: hidden;
+            position: relative;
+            z-index: 20;
+            min-height: 0;
+        }
+        .stage-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 10px;
+            background: rgba(12, 20, 34, 0.95);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 8px;
+            flex-shrink: 0;
+            font-family: var(--font-mono);
+        }
+        .stage-tool-info {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            overflow: hidden;
+        }
+        .stage-icon { font-size: 15px; }
+        .stage-tool-name {
+            font-size: 11px;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+        }
+        .stage-status-badge {
+            font-size: 8.5px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+        .stage-status-badge.running {
+            background: rgba(251, 191, 36, 0.15);
+            border: 1px solid rgba(251, 191, 36, 0.5);
+            color: #fbbf24;
+            animation: stagePulse 0.4s infinite alternate;
+        }
+        .stage-status-badge.success {
+            background: rgba(0, 255, 102, 0.15);
+            border: 1px solid rgba(0, 255, 102, 0.5);
+            color: #00ff66;
+        }
+        .stage-status-badge.error {
+            background: rgba(255, 71, 87, 0.15);
+            border: 1px solid rgba(255, 71, 87, 0.5);
+            color: #ff4757;
+        }
+        @keyframes stagePulse {
+            0% { opacity: 0.6; transform: scale(0.97); }
+            100% { opacity: 1; transform: scale(1.03); filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.6)); }
+        }
+        .stage-header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .stage-timer {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            font-weight: 700;
+            color: #fbbf24;
+        }
+        .stage-toggle-history-btn {
+            padding: 3px 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(0, 255, 102, 0.25);
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 9.5px;
+            color: #c0f7cc;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .stage-toggle-history-btn:hover {
+            background: rgba(0, 255, 102, 0.2);
+            border-color: #00ff66;
+            color: #ffffff;
+        }
+        .stage-reason-box {
+            padding: 7px 10px;
+            background: rgba(10, 18, 30, 0.9);
+            border-left: 3px solid #00f2fe;
+            border-radius: 0 6px 6px 0;
+            font-family: var(--font-mono);
+            flex-shrink: 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .stage-reason-tag {
+            font-size: 8px;
+            font-weight: 800;
+            color: #00f2fe;
+            letter-spacing: 0.8px;
+            margin-bottom: 2px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .stage-reason-tag::before {
+            content: "";
+            display: inline-block;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #00f2fe;
+            box-shadow: 0 0 6px #00f2fe;
+        }
+        .stage-reason-text {
+            font-size: 10.5px;
+            color: #e2e8f0;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+        .stage-viewport-card {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #020509;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+            min-height: 180px;
+        }
+        .stage-viewport-topbar {
+            padding: 6px 10px;
+            background: rgba(15, 24, 40, 0.95);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 9.5px;
+            color: #94a3b8;
+            flex-shrink: 0;
+        }
+        .stage-target-path {
+            color: #e2e8f0;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 240px;
+        }
+        .stage-meta-info {
+            font-size: 8.5px;
+            color: #64748b;
+        }
+        .stage-viewport-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            position: relative;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            line-height: 1.5;
+            color: #cbd5e1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .stage-viewport-body .term-stdout-stream {
+            margin-top: 6px;
+            padding: 6px 8px;
+            background: rgba(0, 0, 0, 0.65);
+            border-radius: 4px;
+            border: 1px solid rgba(0, 255, 102, 0.2);
+            color: #00ff66;
+            max-height: 120px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-size: 9px;
+            word-break: break-all;
+        }
+        .fl-scan-beam {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00f2fe, #00ff66, transparent);
+            box-shadow: 0 0 8px #00f2fe;
+            animation: scanHorizontal 1.8s ease-in-out infinite alternate;
+            z-index: 5;
+        }
+        @keyframes scanHorizontal {
+            0% { transform: translateY(0); opacity: 0.3; }
+            50% { opacity: 1; }
+            100% { transform: translateY(80px); opacity: 0.3; }
+        }
+
+        /* ==============================================================================
+           COLLAPSIBLE TOOL EXECUTION LOG (PARITY WITH MRFLOW SIDEBAR)
+           ============================================================================== */
+        details.tool-exec-log {
+            margin: 6px 0;
+            border-radius: 6px;
+            border: 1px solid rgba(0, 242, 254, 0.25);
+            background: rgba(8, 14, 23, 0.95);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            font-family: var(--font-mono);
+        }
+        details.tool-exec-log summary {
+            padding: 6px 10px;
+            background: rgba(14, 23, 38, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 10.5px;
+            color: #f1f5f9;
+            user-select: none;
+            list-style: none;
+        }
+        details.tool-exec-log summary::-webkit-details-marker { display: none; }
+        .tool-exec-summary-left {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .tool-exec-summary-left strong {
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .tool-exec-summary-left .tool-exec-summary-names {
+            color: var(--text-muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .tool-exec-summary-right {
+            color: var(--cyan-matrix);
+            font-size: 9.5px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .tool-exec-list {
+            padding: 6px 10px;
+            background: rgba(5, 9, 15, 0.95);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 10px;
+        }
+        .tool-exec-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .tool-exec-status { font-weight: 800; }
+        .tool-exec-row.success .tool-exec-status { color: #00ff66; }
+        .tool-exec-row.error .tool-exec-status { color: #ff4757; }
+        .tool-exec-name { color: #00f2fe; font-weight: 700; }
+        .tool-exec-target { color: #cbd5e1; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .tool-exec-time { color: #64748b; font-size: 9px; }
+
+        /* Input Controls */
+        .quick-prompts {
+            position: absolute;
+            bottom: 54px;
+            left: 0;
+            right: 0;
+            padding: 0 14px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            z-index: 5;
+        }
+        .quick-chip {
+            background: rgba(12, 18, 24, 0.92);
+            border: 1px solid var(--border-green);
+            color: #c0f7cc;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 16px;
+            white-space: nowrap;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+        }
+        .input-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 8px 12px;
+            background: linear-gradient(180deg, rgba(5,6,8,0.7) 0%, rgba(5,6,8,0.98) 100%);
+            border-top: 1px solid rgba(0, 255, 102, 0.15);
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+        .input-bar input {
+            flex: 1;
+            background: rgba(12, 18, 24, 0.95);
+            border: 1px solid var(--border-green);
+            border-radius: 8px;
+            padding: 9px 12px;
+            color: #ffffff;
+            font-size: 12.5px;
+            font-family: var(--font-mono);
+            outline: none;
+        }
+        .input-bar input:focus {
+            border-color: var(--green-matrix);
+            box-shadow: 0 0 8px rgba(0, 255, 102, 0.3);
+        }
+        .input-bar button {
+            background: var(--green-matrix);
+            color: #000000;
+            border: none;
+            border-radius: 8px;
+            padding: 0 16px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: var(--font-mono);
+        }
+
+        /* Router & Quota Tab */
+        .glass-panel {
+            margin: 14px;
+            padding: 14px;
+            border-radius: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-green);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .panel-heading {
+            font-size: 12px;
+            font-weight: 800;
+            font-family: var(--font-mono);
+            color: var(--green-matrix);
+            display: flex;
+            justify-content: space-between;
+        }
+        .btn-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .btn-main {
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: rgba(0, 255, 102, 0.1);
+            border: 1px solid var(--border-green);
+            color: #ffffff;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+        }
+        .btn-main:active { background: rgba(0, 255, 102, 0.25); }
+        .accounts-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10.5px;
+            font-family: var(--font-mono);
+            margin-top: 4px;
+        }
+        .accounts-table th {
+            text-align: left;
+            padding: 6px 4px;
+            color: var(--text-muted);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .accounts-table td {
+            padding: 6px 4px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .badge-active { color: var(--green-matrix); font-weight: 800; }
+        .badge-cd { color: var(--amber-warn); font-weight: 800; }
+
+        /* Apps Drawer Tab */
+        .apps-search-bar {
+            padding: 12px 14px 6px 14px;
+        }
+        .apps-search-bar input {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-green);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: #ffffff;
+            font-size: 12px;
+            font-family: var(--font-mono);
+            outline: none;
+        }
+        .apps-grid {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px 10px;
+            align-content: start;
+        }
+        .app-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+        .app-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(14, 24, 20, 0.9);
+            border: 1px solid var(--border-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            overflow: hidden;
+        }
+        .app-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .app-label {
+            font-size: 10px;
+            color: #c4d7c8;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 70px;
+            font-family: var(--font-mono);
+        }
+
+        /* History Drawer Modal */
+        .drawer-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(4px);
+            z-index: 50;
+            display: none;
+        }
+        .drawer-overlay.open { display: block; }
+        .history-drawer {
+            position: absolute;
+            top: 0; bottom: 0; left: 0;
+            width: 85%;
+            max-width: 360px;
+            background: #090e14;
+            border-right: 1px solid var(--border-green);
+            z-index: 51;
+            display: flex;
+            flex-direction: column;
+            transform: translateX(-100%);
+            transition: transform 0.25s ease-out;
+            box-shadow: 10px 0 30px rgba(0,0,0,0.8);
+        }
+        .history-drawer.open { transform: translateX(0); }
+        .drawer-header {
+            padding: 24px 16px 12px 16px;
+            border-bottom: 1px solid rgba(0, 255, 102, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--green-matrix);
+            font-family: var(--font-mono);
+        }
+        .drawer-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .session-card {
+            background: rgba(14, 22, 28, 0.95);
+            border: 1px solid rgba(0, 255, 102, 0.2);
+            border-radius: 8px;
+            padding: 10px 12px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .session-card:active { border-color: var(--green-matrix); }
+        .session-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 220px;
+            font-family: var(--font-mono);
+        }
+        .session-meta {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 3px;
+            font-family: var(--font-mono);
+        }
+        .del-btn {
+            background: transparent;
+            border: none;
+            color: #ff4757;
+            font-size: 14px;
+            padding: 4px 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP HUD -->
+    <div class="top-hud">
+        <div class="clock-row">
+            <div class="digital-clock" id="digitalClock">05:00</div>
+            <div class="top-actions">
+                <button class="top-btn" onclick="openHistoryDrawer()">📜 History</button>
+                <button class="top-btn" onclick="startNewSession()">➕ New</button>
+            </div>
+        </div>
+        <div class="hud-status-row">
+            <div class="status-pill" onclick="switchTab('router')">
+                <div class="pulse"></div>
+                <span id="router-pill-txt">ROUTER 9099: ONLINE</span>
+            </div>
+            <div class="status-pill" onclick="switchTab('router')">
+                <span id="pool-pill-txt">POOL: 12 ACCOUNTS</span>
+            </div>
+            <div class="status-pill">
+                <span>🛡️ ADSHIELD: 0 ADS</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="nav-tabs">
+        <div class="nav-tab active" id="tab-btn-chat" onclick="switchTab('chat')">MR. FLOW</div>
+        <div class="nav-tab" id="tab-btn-router" onclick="switchTab('router')">ROUTER & QUOTA</div>
+        <div class="nav-tab" id="tab-btn-apps" onclick="switchTab('apps')">APPS DRAWER</div>
+    </div>
+
+    <!-- TAB 1: MR. FLOW CHAT -->
+    <div id="view-chat" class="tab-view active">
+        <!-- FOCUSED OPERATIONAL STAGE (THEATER MODE — PARITY WITH DESKTOP MRFLOW) -->
+        <div class="execution-focus-stage" id="executionFocusStage" style="display:none;">
+            <div class="stage-header">
+                <div class="stage-tool-info">
+                    <span class="stage-icon" id="stageIcon">⚙️</span>
+                    <span class="stage-tool-name" id="stageToolName">android_actuator</span>
+                    <span class="stage-status-badge running" id="stageStatusBadge">RUNNING</span>
+                </div>
+                <div class="stage-header-right">
+                    <span class="stage-timer" id="stageTimer">0.0s</span>
+                    <button class="stage-toggle-history-btn" id="btnToggleHistoryInStage" onclick="toggleHistoryInStage()" title="Lihat Riwayat Chat">
+                        Lihat Chat 💬
+                    </button>
+                </div>
+            </div>
+
+            <div class="stage-reason-box" id="stageReasonBox">
+                <div class="stage-reason-tag">OPERATIONAL REASON &amp; GOAL</div>
+                <div class="stage-reason-text" id="stageReasonText">
+                    Executing sovereign mobile automation...
+                </div>
+            </div>
+
+            <div class="stage-viewport-card" id="stageViewportCard">
+                <div class="stage-viewport-topbar">
+                    <span class="stage-target-path" id="stageTargetPath">target...</span>
+                    <span class="stage-meta-info" id="stageMetaInfo">Live Inode Execution</span>
+                </div>
+                <div class="stage-viewport-body" id="stageViewportBody">
+                    <!-- Dynamic Tool Animation & Output Stream -->
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-stream" id="chatStream">
+            <div class="msg-bubble bot">
+                <div class="sender-badge">MR. FLOW // SYSTEM CORE</div>
+                Salam, Architect AWENKAUDICO. FlowOS Sovereign Companion aktif.<br><br>
+                • Platform: <code>Android 14 (FlowOS Mobile)</code><br>
+                • Engine: <code>/system/bin/mrflow</code><br>
+                • Router: <code>127.0.0.1:9099</code><br>
+                • Chat History: <code>/data/floworkos/history/chats/</code><br><br>
+                Gunakan tab ini untuk interaksi chat, audit sistem, atau instruksi otomatisasi Android.
+            </div>
+        </div>
+
+        <!-- PINNED ACTIVE TASK HUD BAR -->
+        <div class="active-task-bar" id="activeTaskBar">
+            <div class="active-task-left">
+                <div class="active-task-spinner"></div>
+                <span id="activeTaskIcon">⚡</span>
+                <span id="activeTaskLabel" style="color:var(--cyan-matrix);font-weight:800;">Executing:</span>
+                <span class="active-task-cmd" id="activeTaskCmd">menjalankan...</span>
+            </div>
+            <span class="active-task-timer" id="activeTaskTimer">0.1s</span>
+        </div>
+
+        <div class="quick-prompts">
+            <div class="quick-chip" onclick="quickSend('Cek status router dan pool akun via http://127.0.0.1:9099/auth/router/status')">📊 Cek Akun</div>
+            <div class="quick-chip" onclick="quickSend('Ambil tangkapan layar perangkat')">📸 Screenshot</div>
+            <div class="quick-chip" onclick="quickSend('Cek persentase dan status baterai')">🔋 Status Baterai</div>
+            <div class="quick-chip" onclick="quickSend('Sebutkan tools aktif FlowOS Mobile')">💡 List Tools</div>
+            <div class="quick-chip" onclick="switchTab('router')">⚡ Router Panel</div>
+        </div>
+
+        <form class="input-bar" onsubmit="handleSend(event)">
+            <input type="text" id="chatInput" placeholder="Tanya Mr. Flow atau beri perintah..." autocomplete="off">
+            <button type="submit">SEND</button>
+        </form>
+    </div>
+
+    <!-- TAB 2: ROUTER & QUOTA -->
+    <div id="view-router" class="tab-view">
+        <div class="glass-panel">
+            <div class="panel-heading">
+                <span>SOVEREIGN AUTH & GATEWAY</span>
+                <span id="authStatusTxt" style="color:var(--green-matrix);">ONLINE</span>
+            </div>
+            <div class="btn-row">
+                <button class="btn-main" onclick="loginFloworkPortal()">
+                    <span>🔑 LOGIN VIA AUTH.FLOWORKOS.COM</span>
+                </button>
+                <button class="btn-main" onclick="addGoogleAccount()">
+                    <span>➕ ADD ANTIGRAVITY ACCOUNT (GOOGLE OAUTH)</span>
+                </button>
+                <button class="btn-main" onclick="syncCloudVault()">
+                    <span>☁️ SYNC CLOUD VAULT</span>
+                </button>
+                <button class="btn-main" onclick="clearAllCooldowns()">
+                    <span>⚡ CLEAR ALL COOLDOWNS</span>
+                </button>
+                <button class="btn-main" onclick="restartRouterDaemon()">
+                    <span>🔄 RESTART ROUTER DAEMON</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="glass-panel" style="flex:1;overflow-y:auto;margin-top:0;">
+            <div class="panel-heading">
+                <span>ROTATOR POOL ACCOUNTS</span>
+                <span id="accountsCountTxt">12 ACCOUNTS</span>
+            </div>
+            <table class="accounts-table">
+                <thead>
+                    <tr>
+                        <th>ACCOUNT</th>
+                        <th>STATUS</th>
+                        <th>COOLDOWN</th>
+                    </tr>
+                </thead>
+                <tbody id="accountsTableBody">
+                    <tr><td colspan="3" style="text-align:center;color:var(--text-muted);">Memuat status akun...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- TAB 3: APPS DRAWER -->
+    <div id="view-apps" class="tab-view">
+        <div class="apps-search-bar">
+            <input type="text" id="appSearchInput" placeholder="Cari aplikasi..." oninput="filterApps()">
+        </div>
+        <div class="apps-grid" id="appsGrid">
+            <!-- Populated via Android.getInstalledApps() -->
+        </div>
+    </div>
+
+    <!-- HISTORY DRAWER MODAL -->
+    <div class="drawer-overlay" id="drawerOverlay" onclick="closeHistoryDrawer()"></div>
+    <div class="history-drawer" id="historyDrawer">
+        <div class="drawer-header">
+            <span>📜 CHAT SESSIONS</span>
+            <button style="background:none;border:1px solid #ff4757;color:#ff4757;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:800;cursor:pointer;" onclick="clearAllSessions()">🗑️ Clear All</button>
+        </div>
+        <div class="drawer-list" id="sessionListContainer">
+            <div style="color:var(--text-muted);font-size:11px;text-align:center;padding:20px;">Memuat riwayat chat...</div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = "http://127.0.0.1:9099";
+        let currentSessionId = "";
+        let installedAppsList = [];
+        let currentTurnTools = [];
+        let currentAssistantBubble = null;
+        let currentActiveTool = null;
+        let activeTaskTimerInterval = null;
+        let activeTaskStartTime = 0;
+
+        // Clock
+        function updateClock() {
+            const now = new Date();
+            const hrs = String(now.getHours()).padStart(2, '0');
+            const mins = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('digitalClock').textContent = `${hrs}:${mins}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Audio Synthesizer (Web Audio API)
+        let audioCtx = null;
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playToolSound(toolName, isDone) {
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                if (isDone) {
+                    [523.25, 659.25, 783.99].forEach((freq, idx) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = "sine";
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.04);
+                        gain.gain.setValueAtTime(0.06, now + idx * 0.04);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.04 + 0.25);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + idx * 0.04);
+                        osc.stop(now + idx * 0.04 + 0.28);
+                    });
+                    return;
+                }
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(1000, now);
+                osc.frequency.exponentialRampToValueAtTime(2000, now + 0.08);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            } catch (e) {}
+        }
+
+        // Tool Metadata Catalog
+        function getToolInfo(toolName) {
+            const name = (toolName || "").toLowerCase();
+            if (name.includes("terminal") || name.includes("run_shell_command") || name.includes("run_command") || name === "bash") {
+                return { icon: "💻", label: "Terminal Execution Engine (run_shell_command)", defaultReason: "Executing command via Android POSIX shell." };
+            }
+            if (name.includes("android_actuator") || name.includes("actuator")) {
+                return { icon: "📱", label: "Android Device Actuator (android_actuator)", defaultReason: "Dispatching touch coordinates, keyevent, or app intent." };
+            }
+            if (name.includes("screenshot") || name.includes("screencap")) {
+                return { icon: "📸", label: "Optical Screen Capture (take_screenshot)", defaultReason: "Capturing frame via native screencap." };
+            }
+            if (name.includes("read") || name.includes("view")) {
+                return { icon: "📄", label: "High-Speed Inode Reader (read_file)", defaultReason: "Reading file contents from storage." };
+            }
+            if (name.includes("write")) {
+                return { icon: "✍️", label: "Sovereign Code Forger (write_file)", defaultReason: "Creating file on storage." };
+            }
+            if (name.includes("replace")) {
+                return { icon: "✂️", label: "Surgical Diff Patcher (replace_file_content)", defaultReason: "Modifying targeted lines in file." };
+            }
+            if (name.includes("grep")) {
+                return { icon: "⚡", label: "Ripgrep AST Regex Engine (grep_search)", defaultReason: "Searching pattern across files." };
+            }
+            if (name.includes("glob") || name.includes("find")) {
+                return { icon: "🔍", label: "File Glob Traverser (glob)", defaultReason: "Scanning inode matching pattern." };
+            }
+            if (name.includes("list_directory")) {
+                return { icon: "📂", label: "Directory Hierarchy Walker (list_directory)", defaultReason: "Listing folder inodes." };
+            }
+            if (name.includes("memory") || name.includes("fl_brain")) {
+                return { icon: "🧠", label: "Brain Vector Vault (memory_crystallizer)", defaultReason: "Persisting memory to .fl_brain." };
+            }
+            if (name.includes("skill")) {
+                return { icon: "💡", label: "Capability Package (activate_skill)", defaultReason: "Activating capability SOP." };
+            }
+            if (name.includes("web") || name.includes("fetch")) {
+                return { icon: "🌐", label: "Sovereign Web Scout (flowork_web_search)", defaultReason: "Querying live web endpoints." };
+            }
+            return { icon: "⚡", label: toolName || "Tool Execution", defaultReason: `Executing ${toolName} operation.` };
+        }
+
+        // Active Task Bar
+        function showActiveTaskBar(toolName, cmdText) {
+            const bar = document.getElementById("activeTaskBar");
+            const icon = document.getElementById("activeTaskIcon");
+            const label = document.getElementById("activeTaskLabel");
+            const cmd = document.getElementById("activeTaskCmd");
+            const timer = document.getElementById("activeTaskTimer");
+
+            const info = getToolInfo(toolName);
+            icon.textContent = info.icon;
+            label.textContent = `${toolName}:`;
+            cmd.textContent = cmdText || info.defaultReason;
+
+            bar.style.display = "flex";
+            activeTaskStartTime = Date.now();
+            if (activeTaskTimerInterval) clearInterval(activeTaskTimerInterval);
+            activeTaskTimerInterval = setInterval(() => {
+                const sec = ((Date.now() - activeTaskStartTime) / 1000).toFixed(1);
+                timer.textContent = `${sec}s`;
+            }, 100);
+        }
+
+        function hideActiveTaskBar() {
+            const bar = document.getElementById("activeTaskBar");
+            bar.style.display = "none";
+            if (activeTaskTimerInterval) {
+                clearInterval(activeTaskTimerInterval);
+                activeTaskTimerInterval = null;
+            }
+        }
+
+        // Markdown Formatter (Self-Contained)
+        function formatMarkdown(text) {
+            if (!text) return "";
+            const codeBlocks = [];
+            let html = text.replace(/```([a-zA-Z0-9_\-\+]*)\n([\s\S]*?)```/g, (match, lang, code) => {
+                const idx = codeBlocks.length;
+                codeBlocks.push({ lang: (lang || "sh").trim(), code: code });
+                return `__CODE_BLOCK_${idx}__`;
+            });
+
+            html = html.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            html = html.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+            html = html.replace(/\*(.*?)\*/g, "<em>$1</em>");
+            html = html.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+            html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+            html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
+            html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
+            html = html.replace(/^>\s?(.*)$/gm, '<blockquote>$1</blockquote>');
+            html = html.replace(/\n/g, '<br>');
+
+            codeBlocks.forEach((block, idx) => {
+                const codeHtml = `<pre><div style="font-size:9.5px;color:#38bdf8;margin-bottom:4px;">[${block.lang}]</div><code>${escapeHtml(block.code)}</code></pre>`;
+                html = html.replace(`__CODE_BLOCK_${idx}__`, codeHtml);
+            });
+            return html;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Collapsible Monospace Tool Summary Log
+        function renderTurnToolSummary(toolsList) {
+            if (!toolsList || toolsList.length === 0) return null;
+            const details = document.createElement("details");
+            details.className = "tool-exec-log";
+
+            const count = toolsList.length;
+            const names = [...new Set(toolsList.map(t => t.toolName))].join(", ");
+
+            const rows = toolsList.map(t => {
+                const isErr = t.status === "error";
+                let target = "";
+                if (t.params) {
+                    if (t.params.command) target = t.params.command;
+                    else if (t.params.action) target = `action: ${t.params.action}`;
+                    else if (t.params.file_path) target = t.params.file_path;
+                    else if (t.params.path) target = t.params.path;
+                    else if (t.params.query) target = t.params.query;
+                    else if (typeof t.params === "string") target = t.params;
+                }
+                const shortTarget = target ? (target.length > 50 ? target.substring(0, 48) + "..." : target) : "";
+                const dur = t.duration ? `${t.duration}s` : "0.1s";
+                return `
+                    <div class="tool-exec-row ${isErr ? 'error' : 'success'}">
+                        <span class="tool-exec-status">${isErr ? '✕' : '✓'}</span>
+                        <span class="tool-exec-name">${escapeHtml(t.toolName)}</span>
+                        ${shortTarget ? `<span class="tool-exec-target">${escapeHtml(shortTarget)}</span>` : ''}
+                        <span class="tool-exec-time">${dur}</span>
+                    </div>
+                `;
+            }).join("");
+
+            details.innerHTML = `
+                <summary>
+                    <div class="tool-exec-summary-left">
+                        <span>⚡</span>
+                        <strong>${count} Tool${count > 1 ? 's' : ''} Executed</strong>
+                        <span class="tool-exec-summary-names">(${escapeHtml(names)})</span>
+                    </div>
+                    <span class="tool-exec-summary-right">Details ▾</span>
+                </summary>
+                <div class="tool-exec-list">${rows}</div>
+            `;
+            return details;
+        }
+
+        // Append Chat Bubble
+        function appendMsg(sender, text, isUser = false) {
+            const stream = document.getElementById("chatStream");
+            const bubble = document.createElement("div");
+            bubble.className = `msg-bubble ${isUser ? 'user' : 'bot'}`;
+
+            const badge = document.createElement("div");
+            badge.className = "sender-badge";
+            badge.textContent = isUser ? "ARCHITECT" : "MR. FLOW // SYSTEM CORE";
+            bubble.appendChild(badge);
+
+            const contentDiv = document.createElement("div");
+            contentDiv.className = "msg-content";
+            contentDiv.innerHTML = formatMarkdown(text);
+            bubble.appendChild(contentDiv);
+
+            stream.appendChild(bubble);
+            stream.scrollTop = stream.scrollHeight;
+            return bubble;
+        }
+
+        // ==============================================================================
+        // FOCUSED OPERATIONAL STAGE CONTROLLER (THEATER MODE — PARITY WITH DESKTOP MRFLOW)
+        // ==============================================================================
+        let stageTimerInterval = null;
+        let stageStartTime = 0;
+        let isHistoryToggledInStage = false;
+
+        function toggleHistoryInStage() {
+            const stage = document.getElementById("executionFocusStage");
+            const stream = document.getElementById("chatStream");
+            const btn = document.getElementById("btnToggleHistoryInStage");
+            isHistoryToggledInStage = !isHistoryToggledInStage;
+            if (isHistoryToggledInStage) {
+                if (stage) stage.style.display = "none";
+                if (stream) {
+                    stream.style.display = "flex";
+                    stream.scrollTop = stream.scrollHeight;
+                }
+                if (btn) btn.textContent = "Lihat Tools ⚡";
+            } else {
+                if (stream) stream.style.display = "none";
+                if (stage) stage.style.display = "flex";
+                if (btn) btn.textContent = "Lihat Chat 💬";
+            }
+        }
+
+        function generateRealToolVisual(toolName, params, reason) {
+            const name = (toolName || "").toLowerCase();
+            params = params || {};
+
+            if (name === "android_actuator") {
+                const act = params.action || "dispatch";
+                let detail = "";
+                if (params.package) detail = `PKG: ${params.package}`;
+                else if (params.x !== undefined && params.y !== undefined) detail = `COORDS: (${params.x}, ${params.y})`;
+                else if (params.text) detail = `INPUT: "${params.text}"`;
+                else if (params.keycode) detail = `KEYCODE: ${params.keycode}`;
+
+                return {
+                    targetPath: `Actuator: action=${act}${detail ? ' ' + detail : ''}`,
+                    metaInfo: "Android Touch & System Framework Gateway",
+                    html: `
+                        <div style="position:relative;background:linear-gradient(135deg, rgba(6,24,18,0.95), rgba(4,14,10,0.9));border:1px solid rgba(0,255,102,0.4);border-radius:6px;padding:10px;overflow:hidden;">
+                            <div class="fl-scan-beam" style="background:linear-gradient(90deg,transparent,#00ff66,#00f2fe,transparent);box-shadow:0 0 8px #00ff66;"></div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                                <span style="color:#00ff66;font-weight:800;font-size:10px;">[ANDROID DEVICE ACTUATOR]</span>
+                                <span style="color:#38bdf8;font-size:9px;font-weight:700;">● DISPATCHING EVENT</span>
+                            </div>
+                            <div style="background:rgba(0,0,0,0.6);padding:6px 8px;border-radius:4px;border:1px solid rgba(0,255,102,0.2);font-size:9.5px;color:#cbd5e1;display:flex;flex-direction:column;gap:3px;">
+                                <div>ACTION: <strong style="color:#00ff66;">${escapeHtml(act)}</strong></div>
+                                ${detail ? `<div>DETAILS: <span style="color:#67e8f9;">${escapeHtml(detail)}</span></div>` : ''}
+                                <div style="color:#64748b;font-size:8.5px;">// Native Toybox / system input framework gateway</div>
+                            </div>
+                        </div>
+                    `
+                };
+            }
+
+            if (name === "take_screenshot") {
+                return {
+                    targetPath: "/sdcard/Pictures/Screenshots/...",
+                    metaInfo: "Optical Screen Capture // Toybox Screencap",
+                    html: `
+                        <div style="position:relative;background:linear-gradient(135deg, rgba(8,20,32,0.95), rgba(4,10,18,0.9));border:1px solid rgba(0,242,254,0.4);border-radius:6px;padding:10px;overflow:hidden;">
+                            <div class="fl-scan-beam" style="background:linear-gradient(90deg,transparent,#00f2fe,#38bdf8,transparent);box-shadow:0 0 8px #00f2fe;"></div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                                <span style="color:#00f2fe;font-weight:800;font-size:10px;">[OPTICAL SCREEN CAPTURE]</span>
+                                <span style="color:#00ff66;font-size:9px;font-weight:700;">● GRABBING FRAME</span>
+                            </div>
+                            <div style="background:rgba(0,0,0,0.6);padding:6px 8px;border-radius:4px;border:1px solid rgba(0,242,254,0.2);font-size:9.5px;color:#cbd5e1;display:flex;flex-direction:column;gap:3px;">
+                                <div>DEST: <strong style="color:#00f2fe;">/sdcard/Pictures/Screenshots</strong></div>
+                                <div style="color:#64748b;font-size:8.5px;">// Native screencap frame buffer grabber</div>
+                            </div>
+                        </div>
+                    `
+                };
+            }
+
+            if (name === "run_shell_command") {
+                const cmd = params.command || "echo ...";
+                return {
+                    targetPath: cmd.length > 50 ? cmd.substring(0, 48) + "..." : cmd,
+                    metaInfo: "POSIX Shell Execution // Android Toybox",
+                    html: `
+                        <div style="position:relative;background:linear-gradient(135deg, rgba(6,16,12,0.95), rgba(2,8,6,0.9));border:1px solid rgba(0,255,102,0.4);border-radius:6px;padding:10px;overflow:hidden;">
+                            <div class="fl-scan-beam" style="background:linear-gradient(90deg,transparent,#00ff66,#a7f3d0,transparent);box-shadow:0 0 8px #00ff66;"></div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                                <span style="color:#00ff66;font-weight:800;font-size:10px;">[POSIX SHELL EXECUTION]</span>
+                                <span style="color:#fbbf24;font-size:9px;font-weight:700;">● EXECUTING</span>
+                            </div>
+                            <div style="background:rgba(0,0,0,0.6);padding:6px 8px;border-radius:4px;border:1px solid rgba(0,255,102,0.2);font-size:9.5px;color:#a7f3d0;word-break:break-all;">
+                                &gt; ${escapeHtml(cmd)}
+                            </div>
+                        </div>
+                    `
+                };
+            }
+
+            if (name === "write_file" || name === "replace") {
+                const path = params.file_path || params.path || "file...";
+                const isRepl = name === "replace";
+                return {
+                    targetPath: path,
+                    metaInfo: isRepl ? "Surgical String Mutation Engine" : "Direct Inode File Writer",
+                    html: `
+                        <div style="position:relative;background:linear-gradient(135deg, rgba(16,18,30,0.95), rgba(8,10,18,0.9));border:1px solid rgba(56,189,248,0.4);border-radius:6px;padding:10px;overflow:hidden;">
+                            <div class="fl-scan-beam" style="background:linear-gradient(90deg,transparent,#38bdf8,#00f2fe,transparent);box-shadow:0 0 8px #38bdf8;"></div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                                <span style="color:#38bdf8;font-weight:800;font-size:10px;">[${isRepl ? 'SURGICAL REFACTOR' : 'INODE WRITE'}]</span>
+                                <span style="color:#00ff66;font-size:9px;font-weight:700;">● SYNTHESIS</span>
+                            </div>
+                            <div style="background:rgba(0,0,0,0.6);padding:6px 8px;border-radius:4px;border:1px solid rgba(56,189,248,0.2);font-size:9.5px;color:#cbd5e1;word-break:break-all;">
+                                TARGET: <strong style="color:#38bdf8;">${escapeHtml(path)}</strong>
+                            </div>
+                        </div>
+                    `
+                };
+            }
+
+            if (name === "read_file") {
+                const path = params.file_path || params.path || "file...";
+                return {
+                    targetPath: path,
+                    metaInfo: "Inode File Inspector // Byte Scanner",
+                    html: `
+                        <div style="position:relative;background:linear-gradient(135deg, rgba(12,20,32,0.95), rgba(6,10,18,0.9));border:1px solid rgba(56,189,248,0.4);border-radius:6px;padding:10px;overflow:hidden;">
+                            <div class="fl-scan-beam" style="background:linear-gradient(90deg,transparent,#38bdf8,#00ffb2,transparent);box-shadow:0 0 8px #38bdf8;"></div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                                <span style="color:#38bdf8;font-weight:800;font-size:10px;">[FILE INSPECTOR // READ]</span>
+                                <span style="color:#00ff66;font-size:9px;font-weight:700;">● SCANNING</span>
+                            </div>
+                            <div style="background:rgba(0,0,0,0.6);padding:6px 8px;border-radius:4px;border:1px solid rgba(56,189,248,0.2);font-size:9.5px;color:#cbd5e1;word-break:break-all;">
+                                TARGET: <strong style="color:#38bdf8;">${escapeHtml(path)}</strong>
+                            </div>
+                        </div>
+                    `
+                };
+            }
+
+            const pattern = params.pattern || params.query || params.path || toolName;
+            return {
+                targetPath: pattern,
+                metaInfo: "AST Query & Inode Traverser",
+                html: `
+                    <div style="position:relative;background:linear-gradient(135deg, rgba(8,18,24,0.95), rgba(4,10,14,0.9));border:1px solid rgba(6,182,212,0.4);border-radius:6px;padding:10px;overflow:hidden;">
+                        <div class="fl-scan-beam" style="background:linear-gradient(90deg,transparent,#06b6d4,#00ffb2,transparent);box-shadow:0 0 8px #06b6d4;"></div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                            <span style="color:#06b6d4;font-weight:800;font-size:10px;">[${escapeHtml(toolName.toUpperCase())}]</span>
+                            <span style="color:#00ff66;font-size:9px;font-weight:700;">● ACTIVE</span>
+                        </div>
+                        <div style="background:rgba(0,0,0,0.6);padding:6px 8px;border-radius:4px;border:1px solid rgba(6,182,212,0.2);font-size:9.5px;color:#cbd5e1;word-break:break-all;">
+                            PATTERN: <strong style="color:#06b6d4;">${escapeHtml(pattern)}</strong>
+                        </div>
+                    </div>
+                `
+            };
+        }
+
+        function openExecutionStage(toolName, reasonText, targetPath, metaInfo, initialBodyHtml) {
+            const stage = document.getElementById("executionFocusStage");
+            const stream = document.getElementById("chatStream");
+
+            // FOCUS THEATER: Chat history hides, focused stage takes the spotlight!
+            if (stream) stream.style.display = "none";
+            if (stage) stage.style.display = "flex";
+            isHistoryToggledInStage = false;
+
+            const info = getToolInfo(toolName);
+            const stageIcon = document.getElementById("stageIcon");
+            const stageToolName = document.getElementById("stageToolName");
+            const stageStatusBadge = document.getElementById("stageStatusBadge");
+            const stageTimer = document.getElementById("stageTimer");
+            const stageReasonText = document.getElementById("stageReasonText");
+            const stageTargetPath = document.getElementById("stageTargetPath");
+            const stageMetaInfo = document.getElementById("stageMetaInfo");
+            const stageViewportBody = document.getElementById("stageViewportBody");
+            const btnToggle = document.getElementById("btnToggleHistoryInStage");
+
+            if (stageIcon) stageIcon.textContent = info.icon || "⚙️";
+            if (stageToolName) stageToolName.textContent = info.label || toolName;
+            if (stageStatusBadge) {
+                stageStatusBadge.className = "stage-status-badge running";
+                stageStatusBadge.textContent = "RUNNING";
+            }
+            if (stageReasonText) stageReasonText.textContent = reasonText || info.defaultReason;
+            if (stageTargetPath) stageTargetPath.textContent = targetPath || toolName;
+            if (stageMetaInfo) stageMetaInfo.textContent = metaInfo || "Live Inode Execution";
+            if (stageViewportBody) stageViewportBody.innerHTML = initialBodyHtml || "";
+            if (btnToggle) btnToggle.textContent = "Lihat Chat 💬";
+
+            stageStartTime = Date.now();
+            if (stageTimerInterval) clearInterval(stageTimerInterval);
+            stageTimerInterval = setInterval(() => {
+                if (stageTimer) {
+                    stageTimer.textContent = ((Date.now() - stageStartTime) / 1000).toFixed(1) + "s";
+                }
+            }, 100);
+
+            showActiveTaskBar(toolName, targetPath || reasonText || toolName);
+            playToolSound(toolName, false);
+        }
+
+        function updateExecutionStageResult(status, outputText) {
+            playToolSound("tool", true);
+            const badge = document.getElementById("stageStatusBadge");
+            const bodyEl = document.getElementById("stageViewportBody");
+
+            if (stageTimerInterval) {
+                clearInterval(stageTimerInterval);
+                stageTimerInterval = null;
+            }
+
+            if (badge) {
+                if (status === "error") {
+                    badge.className = "stage-status-badge error";
+                    badge.textContent = "✕ FAILED";
+                } else {
+                    badge.className = "stage-status-badge success";
+                    badge.textContent = "✓ EXECUTED";
+                }
+            }
+
+            if (bodyEl && outputText && outputText !== "[Exit 0]") {
+                const outBox = document.createElement("div");
+                outBox.className = "term-stdout-stream";
+                outBox.textContent = String(outputText).substring(0, 1000) + (String(outputText).length > 1000 ? "\n...[truncated]" : "");
+                bodyEl.appendChild(outBox);
+                bodyEl.scrollTop = bodyEl.scrollHeight;
+            }
+        }
+
+        function closeExecutionStage() {
+            const stage = document.getElementById("executionFocusStage");
+            const stream = document.getElementById("chatStream");
+
+            if (stageTimerInterval) {
+                clearInterval(stageTimerInterval);
+                stageTimerInterval = null;
+            }
+
+            if (stage) stage.style.display = "none";
+            if (stream) stream.style.display = "flex";
+            isHistoryToggledInStage = false;
+            hideActiveTaskBar();
+        }
+
+        // Live Event Handler (Parity with Desktop Mr. Flow)
+        window.onAgentEvent = function(event) {
+            if (!event) return;
+            const stream = document.getElementById("chatStream");
+
+            if (event.type === "init") {
+                if (event.session_id) currentSessionId = event.session_id;
+                return;
+            }
+
+            if (event.type === "tool_use") {
+                const toolName = event.tool_name || "Tool";
+                const info = getToolInfo(toolName);
+
+                let summaryCmd = "";
+                let reason = info.defaultReason;
+                if (event.parameters) {
+                    if (event.parameters.command) summaryCmd = event.parameters.command;
+                    else if (event.parameters.action) summaryCmd = `action: ${event.parameters.action} ${event.parameters.package || ''}`;
+                    else if (event.parameters.file_path) summaryCmd = event.parameters.file_path;
+                    else if (event.parameters.path) summaryCmd = event.parameters.path;
+
+                    if (event.parameters.reason) reason = event.parameters.reason;
+                    else if (event.parameters.goal) reason = event.parameters.goal;
+                }
+
+                const visual = generateRealToolVisual(toolName, event.parameters, reason);
+
+                // Open focused execution stage (Hides chat, shows tool animation)
+                openExecutionStage(toolName, reason, visual.targetPath || summaryCmd, visual.metaInfo, visual.html);
+
+                currentActiveTool = {
+                    toolName: toolName,
+                    params: event.parameters,
+                    target: visual.targetPath || summaryCmd,
+                    startTime: Date.now(),
+                    status: "running"
+                };
+            }
+
+            else if (event.type === "tool_result") {
+                const outText = event.output ? (typeof event.output === "object" ? JSON.stringify(event.output) : String(event.output)) : "[Exit 0]";
+                updateExecutionStageResult(event.status, outText);
+
+                if (currentActiveTool) {
+                    currentActiveTool.status = event.status || "success";
+                    currentActiveTool.duration = ((Date.now() - currentActiveTool.startTime) / 1000).toFixed(1);
+                    currentActiveTool.output = outText;
+
+                    currentTurnTools.push({
+                        toolName: currentActiveTool.toolName,
+                        params: currentActiveTool.params,
+                        target: currentActiveTool.target,
+                        status: currentActiveTool.status,
+                        duration: currentActiveTool.duration
+                    });
+                    currentActiveTool = null;
+                }
+            }
+
+            else if (event.type === "message" && event.role === "assistant") {
+                // Selesai pake tools: Tutup panggung eksekusi -> Kembalikan chat!
+                closeExecutionStage();
+
+                if (!currentAssistantBubble) {
+                    currentAssistantBubble = appendMsg("MR. FLOW", "");
+                }
+
+                // Sematkan collapsible summary accordion sekali saja di atas konten teks
+                if (currentTurnTools.length > 0 && !currentAssistantBubble.querySelector(".tool-exec-log")) {
+                    const summaryAccordion = renderTurnToolSummary(currentTurnTools);
+                    if (summaryAccordion) {
+                        currentAssistantBubble.insertBefore(summaryAccordion, currentAssistantBubble.firstChild.nextSibling);
+                    }
+                }
+
+                const contentDiv = currentAssistantBubble.querySelector(".msg-content");
+                if (contentDiv) {
+                    if (!contentDiv._rawText) contentDiv._rawText = "";
+                    contentDiv._rawText += (event.content || "");
+                    contentDiv.innerHTML = formatMarkdown(contentDiv._rawText);
+                }
+                if (stream) stream.scrollTop = stream.scrollHeight;
+            }
+
+            else if (event.type === "result" || event.type === "done") {
+                closeExecutionStage();
+
+                // Jika respons hanya berisi tool tanpa pesan teks
+                if (currentAssistantBubble && currentTurnTools.length > 0 && !currentAssistantBubble.querySelector(".tool-exec-log")) {
+                    const summaryAccordion = renderTurnToolSummary(currentTurnTools);
+                    if (summaryAccordion) {
+                        currentAssistantBubble.insertBefore(summaryAccordion, currentAssistantBubble.firstChild.nextSibling);
+                    }
+                }
+
+                currentTurnTools = [];
+                currentAssistantBubble = null;
+                if (window.Android && window.Android.getHistoryList) {
+                    loadHistorySessions();
+                }
+            }
+        };
+
+        // Send Handler with NDJSON Streaming
+        async function handleSend(e) {
+            if (e) e.preventDefault();
+            const input = document.getElementById("chatInput");
+            const query = input.value.trim();
+            if (!query) return;
+
+            appendMsg("ARCHITECT", query, true);
+            input.value = '';
+
+            currentTurnTools = [];
+            currentAssistantBubble = appendMsg("MR. FLOW", "");
+            showActiveTaskBar("thinking", "Menghubungkan ke Sovereign Core...");
+            playToolSound("thinking", false);
+
+            try {
+                const res = await fetch(`${API_BASE}/api/mrflow/stream`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        prompt: query,
+                        session_id: currentSessionId || null
+                    })
+                });
+
+                if (res.ok && res.body) {
+                    const reader = res.body.getReader();
+                    const decoder = new TextDecoder("utf-8");
+                    let buffer = "";
+
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        buffer += decoder.decode(value, { stream: true });
+                        const lines = buffer.split("\n");
+                        buffer = lines.pop();
+
+                        for (const line of lines) {
+                            const trimmed = line.trim();
+                            if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
+                                try {
+                                    const event = JSON.parse(trimmed);
+                                    window.onAgentEvent(event);
+                                } catch (err) {
+                                    console.error("JSON parse err:", err);
+                                }
+                            }
+                        }
+                    }
+                    window.onAgentEvent({ type: "done" });
+                } else {
+                    // Fallback to /api/mrflow/turn
+                    const fallbackRes = await fetch(`${API_BASE}/api/mrflow/turn`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ prompt: query, session_id: currentSessionId || null })
+                    });
+                    const data = await fallbackRes.json();
+                    hideActiveTaskBar();
+                    if (data.response) {
+                        const contentDiv = currentAssistantBubble.querySelector(".msg-content");
+                        if (contentDiv) contentDiv.innerHTML = formatMarkdown(data.response);
+                    }
+                    currentAssistantBubble = null;
+                }
+            } catch (err) {
+                hideActiveTaskBar();
+                if (currentAssistantBubble) {
+                    const contentDiv = currentAssistantBubble.querySelector(".msg-content");
+                    if (contentDiv) contentDiv.innerHTML = `<span style="color:#ff4757;">Error: ${escapeHtml(err.message)}</span>`;
+                }
+                currentAssistantBubble = null;
+            }
+        }
+
+        function quickSend(txt) {
+            document.getElementById("chatInput").value = txt;
+            handleSend(new Event('submit'));
+        }
+
+        // Tab Switching
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+
+            if (tab === 'chat') {
+                document.getElementById('view-chat').classList.add('active');
+                document.getElementById('tab-btn-chat').classList.add('active');
+            } else if (tab === 'router') {
+                document.getElementById('view-router').classList.add('active');
+                document.getElementById('tab-btn-router').classList.add('active');
+                loadRouterStatus();
+            } else if (tab === 'apps') {
+                document.getElementById('view-apps').classList.add('active');
+                document.getElementById('tab-btn-apps').classList.add('active');
+                loadInstalledApps();
+            }
+        }
+
+        // History Drawer
+        function openHistoryDrawer() {
+            document.getElementById('drawerOverlay').classList.add('open');
+            document.getElementById('historyDrawer').classList.add('open');
+            loadHistorySessions();
+        }
+        function closeHistoryDrawer() {
+            document.getElementById('drawerOverlay').classList.remove('open');
+            document.getElementById('historyDrawer').classList.remove('open');
+        }
+
+        function loadHistorySessions() {
+            const container = document.getElementById("sessionListContainer");
+            if (!window.Android || !window.Android.getHistoryList) {
+                container.innerHTML = '<div style="color:var(--text-muted);font-size:11px;text-align:center;padding:20px;">Fitur riwayat memerlukan Android Bridge.</div>';
+                return;
+            }
+            try {
+                const jsonStr = window.Android.getHistoryList();
+                const list = JSON.parse(jsonStr);
+                if (!list || list.length === 0) {
+                    container.innerHTML = '<div style="color:var(--text-muted);font-size:11px;text-align:center;padding:20px;">Belum ada riwayat chat.</div>';
+                    return;
+                }
+                container.innerHTML = list.map(item => `
+                    <div class="session-card" onclick="resumeSession('${item.sessionId}')">
+                        <div>
+                            <div class="session-title">${escapeHtml(item.summary || 'Session ' + item.sessionId.substring(0,8))}</div>
+                            <div class="session-meta">${item.dateFormatted} • ${item.messageCount} messages</div>
+                        </div>
+                        <button class="del-btn" onclick="event.stopPropagation(); deleteSession('${item.sessionId}')" title="Hapus sesi">🗑️</button>
+                    </div>
+                `).join('');
+            } catch (e) {
+                container.innerHTML = `<div style="color:#ff4757;font-size:11px;">Error parsing history: ${escapeHtml(e.message)}</div>`;
+            }
+        }
+
+        function resumeSession(sid) {
+            currentSessionId = sid;
+            closeHistoryDrawer();
+            if (window.Android && window.Android.getSessionData) {
+                try {
+                    const raw = window.Android.getSessionData(sid);
+                    const turns = JSON.parse(raw);
+                    const stream = document.getElementById("chatStream");
+                    stream.innerHTML = '';
+                    turns.forEach(t => {
+                        appendMsg(t.type === 'user' ? "ARCHITECT" : "MR. FLOW", t.content || "", t.type === 'user');
+                    });
+                } catch (e) {
+                    console.error("Resume error:", e);
+                }
+            }
+        }
+
+        function deleteSession(sid) {
+            if (window.Android && window.Android.deleteSession) {
+                if (confirm("Hapus sesi percakapan ini dari sistem?")) {
+                    window.Android.deleteSession(sid);
+                    loadHistorySessions();
+                }
+            }
+        }
+
+        function clearAllSessions() {
+            if (window.Android && window.Android.clearAllHistory) {
+                if (confirm("Hapus SEMUA riwayat percakapan di sistem? Tindakan ini tidak bisa dibatalkan.")) {
+                    window.Android.clearAllHistory();
+                    loadHistorySessions();
+                    startNewSession();
+                }
+            }
+        }
+
+        function startNewSession() {
+            currentSessionId = "";
+            const stream = document.getElementById("chatStream");
+            stream.innerHTML = `
+                <div class="msg-bubble bot">
+                    <div class="sender-badge">MR. FLOW // SYSTEM CORE</div>
+                    Sesi percakapan baru dimulai.<br>Bagaimana Mr. Flow dapat membantu Anda sekarang?
+                </div>
+            `;
+            if (window.Android && window.Android.showToast) {
+                window.Android.showToast("New chat session ready.");
+            }
+        }
+
+        // Router & Quota Status
+        async function loadRouterStatus() {
+            try {
+                const res = await fetch(`${API_BASE}/auth/router/status`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+
+                document.getElementById('authStatusTxt').textContent = data.authenticated ? "ONLINE (SOVEREIGN)" : "OFFLINE";
+                document.getElementById('accountsCountTxt').textContent = `${data.accounts ? data.accounts.length : 0} ACCOUNTS`;
+                document.getElementById('pool-pill-txt').textContent = `POOL: ${data.accounts ? data.accounts.length : 0} ACCOUNTS`;
+
+                const tbody = document.getElementById('accountsTableBody');
+                if (data.accounts && data.accounts.length > 0) {
+                    tbody.innerHTML = data.accounts.map(acc => {
+                        const isCd = acc.status === "cooldown";
+                        return `
+                            <tr>
+                                <td style="color:#ffffff;">${escapeHtml(acc.email)}</td>
+                                <td class="${isCd ? 'badge-cd' : 'badge-active'}">${escapeHtml(acc.status.toUpperCase())}</td>
+                                <td>${isCd ? acc.cooldown_remaining_sec + 's' : '-'}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);">Tidak ada akun terhubung.</td></tr>';
+                }
+            } catch (e) {
+                document.getElementById('authStatusTxt').textContent = "DISCONNECTED";
+            }
+        }
+
+        async function clearAllCooldowns() {
+            try {
+                await fetch(`${API_BASE}/auth/router/clear-cooldown`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: "all" })
+                });
+                loadRouterStatus();
+            } catch (e) {
+                alert(`Error: ${e.message}`);
+            }
+        }
+
+        function loginFloworkPortal() {
+            if (window.Android && window.Android.openBrowser) {
+                window.Android.openBrowser("https://auth.floworkos.com/login?redirect=http://127.0.0.1:9099/auth/callback");
+            } else {
+                window.open("https://auth.floworkos.com/login?redirect=http://127.0.0.1:9099/auth/callback", "_blank");
+            }
+        }
+
+        function addGoogleAccount() {
+            if (window.Android && window.Android.openBrowser) {
+                window.Android.openBrowser(`${API_BASE}/auth/router/login-url`);
+            } else {
+                window.open(`${API_BASE}/auth/router/login-url`, "_blank");
+            }
+        }
+
+        async function syncCloudVault() {
+            try {
+                const res = await fetch(`${API_BASE}/auth/sync`, { method: 'POST' });
+                alert("Cloud Vault sinkronisasi selesai.");
+                loadRouterStatus();
+            } catch (e) {
+                alert(`Sync error: ${e.message}`);
+            }
+        }
+
+        function restartRouterDaemon() {
+            if (confirm("Restart layanan Sovereign Connector?")) {
+                fetch(`${API_BASE}/api/restart`, { method: 'POST' }).catch(() => {});
+                setTimeout(loadRouterStatus, 2000);
+            }
+        }
+
+        // Apps Drawer
+        function loadInstalledApps() {
+            if (!window.Android || !window.Android.getInstalledApps) return;
+            try {
+                const raw = window.Android.getInstalledApps();
+                installedAppsList = JSON.parse(raw);
+                renderApps(installedAppsList);
+            } catch (e) {
+                console.error("Error loading apps:", e);
+            }
+        }
+
+        function renderApps(list) {
+            const grid = document.getElementById("appsGrid");
+            if (!list || list.length === 0) {
+                grid.innerHTML = '<div style="grid-column:span 4;text-align:center;color:var(--text-muted);padding:30px;">Tidak ada aplikasi ditemukan.</div>';
+                return;
+            }
+            grid.innerHTML = list.map(app => `
+                <div class="app-item" onclick="launchApp('${app.packageName}')">
+                    <div class="app-icon">
+                        ${app.iconBase64 ? `<img src="data:image/png;base64,${app.iconBase64}">` : '📱'}
+                    </div>
+                    <div class="app-label" title="${escapeHtml(app.label)}">${escapeHtml(app.label)}</div>
+                </div>
+            `).join('');
+        }
+
+        function filterApps() {
+            const q = document.getElementById("appSearchInput").value.toLowerCase();
+            const filtered = installedAppsList.filter(a => a.label.toLowerCase().includes(q));
+            renderApps(filtered);
+        }
+
+        function launchApp(pkg) {
+            if (window.Android && window.Android.launchApp) {
+                window.Android.launchApp(pkg);
+            }
+        }
+
+        // Initial Ping
+        loadRouterStatus();
+    </script>
+</body>
+</html>
