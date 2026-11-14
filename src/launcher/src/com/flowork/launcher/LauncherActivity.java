@@ -2,20 +2,27 @@ package com.flowork.launcher;
 
 import android.app.Activity;
 import android.app.WallpaperManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileReader;
 import java.io.InputStream;
@@ -169,8 +176,38 @@ public class LauncherActivity extends Activity {
                     if (pkg.equals(mContext.getPackageName())) continue; // omit self
 
                     JSONObject obj = new JSONObject();
-                    obj.put("name", ri.loadLabel(pm).toString());
+                    String label = ri.loadLabel(pm).toString();
+                    obj.put("name", label);
+                    obj.put("label", label);
                     obj.put("package", pkg);
+                    obj.put("packageName", pkg);
+
+                    try {
+                        Drawable iconDrawable = ri.loadIcon(pm);
+                        if (iconDrawable != null) {
+                            Bitmap bitmap;
+                            if (iconDrawable instanceof BitmapDrawable) {
+                                bitmap = ((BitmapDrawable) iconDrawable).getBitmap();
+                            } else {
+                                int w = iconDrawable.getIntrinsicWidth() > 0 ? iconDrawable.getIntrinsicWidth() : 96;
+                                int h = iconDrawable.getIntrinsicHeight() > 0 ? iconDrawable.getIntrinsicHeight() : 96;
+                                bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                                Canvas canvas = new Canvas(bitmap);
+                                iconDrawable.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
+                                iconDrawable.draw(canvas);
+                            }
+                            if (bitmap != null) {
+                                Bitmap scaled = Bitmap.createScaledBitmap(bitmap, 72, 72, true);
+                                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                                scaled.compress(Bitmap.CompressFormat.PNG, 90, baos);
+                                String b64 = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
+                                obj.put("iconBase64", b64);
+                            }
+                        }
+                    } catch (Throwable t) {
+                        // fallback if icon decode fails
+                    }
+
                     array.put(obj);
                 }
                 return array.toString();
@@ -182,9 +219,26 @@ public class LauncherActivity extends Activity {
         @JavascriptInterface
         public void launchApp(String packageName) {
             try {
-                Intent launch = mContext.getPackageManager().getLaunchIntentForPackage(packageName);
+                if (packageName == null || packageName.trim().isEmpty() || packageName.equals("undefined")) {
+                    toast("Package name tidak valid");
+                    return;
+                }
+                PackageManager pm = mContext.getPackageManager();
+                Intent launch = pm.getLaunchIntentForPackage(packageName);
+                if (launch == null) {
+                    Intent query = new Intent(Intent.ACTION_MAIN, null);
+                    query.addCategory(Intent.CATEGORY_LAUNCHER);
+                    query.setPackage(packageName);
+                    List<ResolveInfo> list = pm.queryIntentActivities(query, 0);
+                    if (list != null && !list.isEmpty()) {
+                        ActivityInfo ai = list.get(0).activityInfo;
+                        launch = new Intent(Intent.ACTION_MAIN);
+                        launch.addCategory(Intent.CATEGORY_LAUNCHER);
+                        launch.setComponent(new ComponentName(ai.packageName, ai.name));
+                    }
+                }
                 if (launch != null) {
-                    launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
                     mContext.startActivity(launch);
                 } else {
                     toast("Cannot open package: " + packageName);
@@ -581,9 +635,26 @@ public class LauncherActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (webView != null) {
+            webView.evaluateJavascript("if (typeof loadInstalledApps === 'function') { loadInstalledApps(); }", null);
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (webView != null) {
+            webView.evaluateJavascript("if (window.onHomePressed) { window.onHomePressed(); }", null);
+        }
+    }
+
+    @Override
     public void onBackPressed() {
         if (webView != null) {
-            webView.evaluateJavascript("if (window.onBackPressed) window.onBackPressed();", null);
+            webView.evaluateJavascript("if (window.onBackPressed) { window.onBackPressed(); }", null);
         }
     }
 }

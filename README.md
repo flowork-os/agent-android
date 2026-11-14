@@ -229,11 +229,27 @@ flowos-mobile/
 │   ├── system/             <-- Mobile-tailored system prompts
 │   └── overlays/           <-- Init scripts (flowork.rc, flowork-service.sh)
 ├── tools/
-│   ├── deploy_device.sh    <-- Skrip deployment 1-click otomatis
-│   ├── build_launcher.sh   <-- Skrip kompilasi APK mandiri
-│   └── launch-emulator.sh  <-- Skrip peluncur AOSP Sandbox Emulator KVM
-├── ROADMAP.md              <-- Peta jalan arsitektur POCO C75 & Project Treble GSI
-└── README.md               <-- Panduan ini
+│   ├── deploy_device.sh      <-- Skrip deployment 1-click otomatis
+│   ├── build_launcher.sh     <-- Skrip kompilasi APK mandiri
+│   ├── install_app_stores.sh <-- Skrip pemasangan Aurora Store & F-Droid
+│   └── launch-emulator.sh    <-- Skrip peluncur AOSP Sandbox Emulator KVM
+├── ROADMAP.md                <-- Peta jalan arsitektur POCO C75 & Project Treble GSI
+└── README.md                 <-- Panduan ini
+```
+
+---
+
+## 🛍️ Toko Aplikasi (Aurora Store & F-Droid) — Ekosistem De-Googled
+
+FlowOS Mobile dibangun di atas arsitektur AOSP murni yang **bebas pelacak (De-Googled)** dan tidak memuat Google Play Services untuk menghemat RAM dan baterai.
+
+Untuk mengunduh dan memperbarui aplikasi sehari-hari:
+1. **Aurora Store**: Klien sumber terbuka resmi Google Play Store. Memungkinkan Anda mencari, mengunduh, dan memperbarui seluruh aplikasi Play Store (WhatsApp, Instagram, Telegram, YouTube, Spotify, Gojek, dll.) secara anonim tanpa akun Google atau Google Services.
+2. **F-Droid**: Katalog aplikasi Android open-source terpercaya yang berdaulat dan aman.
+
+### Pasang Toko Aplikasi (1-Klik via Komputer):
+```bash
+./tools/install_app_stores.sh
 ```
 
 ---

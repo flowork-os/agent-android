@@ -23,6 +23,6 @@ echo -e "\033[1;33m→ Menyalakan emulator smartphone di layar...\033[0m\n"
 exec "${ANDROID_HOME}/emulator/emulator" \
     -avd "${AVD_NAME}" \
     -writable-system \
-    -gpu host \
+    -gpu auto \
     -no-snapshot-load \
     -qemu -m 4096 -enable-kvm "$@"
