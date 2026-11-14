@@ -32,6 +32,10 @@
 | ![Stage Active](docs/screenshots/1_stage_active.png) | ![Stage Transition](docs/screenshots/2_stage_transition.png) |
 | **3. Chat Bersih & Akordion Tertutup** | **4. Akordion Terbuka (Monospace Details)** |
 | ![Chat Done](docs/screenshots/3_stage_done_collapsed.png) | ![Accordion Expanded](docs/screenshots/4_accordion_expanded.png) |
+| **5. Sovereign Glass HUD Desktop-Parity** | **6. Rotator Pool (12 Akun Online)** |
+| ![Sovereign Chat HUD](docs/screenshots/sovereign_chat_hud.png) | ![Sovereign Router Accounts](docs/screenshots/sovereign_router_accounts.png) |
+| **7. Apps Drawer (Native Base64 Icons)** | **8. Spotlight Filter & Multi-App Drawer** |
+| ![Apps Drawer](docs/screenshots/sovereign_apps_drawer.png) | ![Apps Drawer Filter](docs/screenshots/sovereign_apps_drawer.png) |
 
 ---
 

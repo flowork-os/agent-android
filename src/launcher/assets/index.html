@@ -2,724 +2,505 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>FlowOS Mobile — iPhone Edition</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FlowOS Sovereign Launcher</title>
     <style>
         :root {
-            --ios-bg: #000000;
-            --ios-card: rgba(28, 28, 30, 0.72);
-            --ios-card-solid: #1c1c1e;
-            --ios-card-border: rgba(255, 255, 255, 0.12);
-            --ios-dock: rgba(255, 255, 255, 0.12);
-            --ios-dock-border: rgba(255, 255, 255, 0.18);
-            --ios-blue: #007aff;
-            --ios-green: #34c759;
-            --ios-orange: #ff9500;
-            --ios-red: #ff3b30;
-            --ios-purple: #af52de;
-            --ios-teal: #30b0c7;
-            --ios-text: #ffffff;
-            --ios-text-secondary: rgba(235, 235, 245, 0.6);
-            --ios-text-tertiary: rgba(235, 235, 245, 0.3);
+            --bg-base: #050608;
+            --bg-card: rgba(14, 20, 26, 0.85);
+            --bg-glass: rgba(10, 16, 22, 0.75);
+            --border-green: rgba(0, 255, 102, 0.28);
+            --border-green-glow: rgba(0, 255, 102, 0.6);
+            --border-cyan: rgba(0, 242, 254, 0.35);
+            --border-cyan-glow: rgba(0, 242, 254, 0.6);
+            --text-main: #e2fae5;
+            --text-muted: #849e8a;
             --green-matrix: #00ff66;
             --cyan-matrix: #00f2fe;
-            --font-sf: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Inter", sans-serif;
+            --red-warn: #ff4757;
+            --amber-warn: #ffa502;
             --font-mono: 'JetBrains Mono', 'Courier New', monospace;
-            --squircle-radius: 22.5%;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: var(--font-sf);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, var(--font-mono), sans-serif;
             -webkit-tap-highlight-color: transparent;
-            user-select: none;
         }
 
         body {
-            background: #000000 url('flowos_wallpaper.png') center/cover no-repeat fixed;
-            color: var(--ios-text);
+            background-color: var(--bg-base);
+            color: var(--text-main);
             height: 100vh;
-            width: 100vw;
             display: flex;
             flex-direction: column;
             overflow: hidden;
             position: relative;
         }
 
-        /* Ambient Glass Backdrop Overlay */
-        .ambient-blur {
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: radial-gradient(circle at 50% 20%, rgba(0, 122, 255, 0.08) 0%, transparent 60%),
-                        radial-gradient(circle at 80% 80%, rgba(52, 199, 89, 0.05) 0%, transparent 50%),
-                        rgba(0, 0, 0, 0.45);
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        /* ==============================================================================
-           IOS TOP STATUS BAR & DYNAMIC ISLAND
-           ============================================================================== */
-        .ios-top-bar {
-            height: 52px;
-            padding: 12px 20px 0 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: relative;
-            z-index: 100;
-        }
-
-        .status-left {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            width: 80px;
-        }
-        .ios-clock {
-            font-size: 15px;
-            font-weight: 700;
-            color: #ffffff;
-            letter-spacing: -0.3px;
-        }
-        .ios-carrier {
-            font-size: 10px;
-            font-weight: 600;
-            color: var(--ios-text-secondary);
-        }
-
-        /* Dynamic Island */
-        .dynamic-island-container {
-            position: absolute;
-            left: 50%;
-            top: 10px;
-            transform: translateX(-50%);
-            z-index: 200;
-            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        .dynamic-island {
-            height: 35px;
-            min-width: 125px;
-            background: #000000;
-            border-radius: 20px;
-            padding: 0 12px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.8), 0 0 1px rgba(255, 255, 255, 0.2);
-            cursor: pointer;
-            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        .dynamic-island:active {
-            transform: scale(0.96);
-        }
-
-        .dynamic-island.active-tool {
-            min-width: 200px;
-            background: #080d14;
-            border: 1px solid rgba(0, 242, 254, 0.4);
-            box-shadow: 0 4px 25px rgba(0, 242, 254, 0.3);
-        }
-
-        .island-leading {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .island-pulse {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--green-matrix);
-            box-shadow: 0 0 8px var(--green-matrix);
-            animation: islandBlink 2s infinite ease-in-out;
-        }
-
-        @keyframes islandBlink {
-            0%, 100% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(1.2); opacity: 0.6; }
-        }
-
-        .island-title {
-            font-size: 11.5px;
-            font-weight: 700;
-            color: #ffffff;
-            white-space: nowrap;
-            letter-spacing: -0.2px;
-        }
-
-        .island-trailing {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .island-sensor {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: #11141a;
-            border: 1.5px solid #1a222d;
-        }
-
-        /* Dynamic Island Expanded Modal */
-        .island-expanded-modal {
-            position: absolute;
-            top: 48px;
-            left: 50%;
-            transform: translateX(-50%) scale(0.95);
-            width: calc(100vw - 32px);
-            max-width: 380px;
-            background: rgba(18, 18, 20, 0.95);
-            backdrop-filter: blur(40px) saturate(180%);
-            -webkit-backdrop-filter: blur(40px);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 28px;
-            padding: 16px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
-            opacity: 0;
-            pointer-events: none;
-            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
-            z-index: 250;
-        }
-
-        .island-expanded-modal.open {
-            opacity: 1;
-            pointer-events: auto;
-            transform: translateX(-50%) scale(1);
-        }
-
-        .island-modal-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 12px;
-        }
-        .island-modal-title {
-            font-size: 13px;
-            font-weight: 800;
-            color: var(--ios-text);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .island-stats-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-bottom: 14px;
-        }
-        .island-stat-card {
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 14px;
-            padding: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.06);
-        }
-        .island-stat-label {
-            font-size: 9.5px;
-            color: var(--ios-text-secondary);
-            text-transform: uppercase;
-            font-weight: 600;
-        }
-        .island-stat-val {
-            font-size: 13px;
-            font-weight: 800;
-            color: #ffffff;
-            margin-top: 3px;
-        }
-        .island-modal-actions {
-            display: flex;
-            gap: 8px;
-        }
-        .island-btn {
-            flex: 1;
-            padding: 8px 12px;
-            border-radius: 12px;
-            border: none;
-            font-size: 11.5px;
-            font-weight: 700;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-        }
-        .island-btn-primary {
-            background: var(--ios-blue);
-            color: #ffffff;
-        }
-        .island-btn-secondary {
-            background: rgba(255, 255, 255, 0.1);
-            color: var(--ios-text);
-        }
-
-        /* Status Right */
-        .status-right {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            width: 80px;
-            justify-content: flex-end;
-        }
-        .ios-signal {
-            display: flex;
-            align-items: flex-end;
-            gap: 1.5px;
-            height: 10px;
-        }
-        .ios-signal-bar {
-            width: 2.5px;
-            background: #ffffff;
-            border-radius: 0.5px;
-        }
-        .ios-wifi-icon {
-            font-size: 11px;
-            color: #ffffff;
-        }
-        .ios-battery-pill {
-            width: 22px;
-            height: 11px;
-            border: 1.5px solid rgba(255, 255, 255, 0.8);
-            border-radius: 3.5px;
-            padding: 1px;
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
-        .ios-battery-pill::after {
-            content: '';
-            position: absolute;
-            right: -3px;
-            top: 2.5px;
-            width: 1.5px;
-            height: 4px;
-            background: rgba(255, 255, 255, 0.8);
-            border-radius: 0 1px 1px 0;
-        }
-        .ios-battery-fill {
-            height: 100%;
-            width: 100%;
-            background: var(--ios-green);
-            border-radius: 1.5px;
-            transition: width 0.3s;
-        }
-
-        /* ==============================================================================
-           MAIN VIEWPORT CONTAINER
-           ============================================================================== */
-        .main-viewport {
-            flex: 1;
-            position: relative;
-            overflow: hidden;
+        /* Top Bar */
+        .top-hud {
+            padding: 24px 16px 10px 16px;
+            background: linear-gradient(180deg, rgba(5,6,8,0.98) 0%, rgba(5,6,8,0.85) 100%);
+            border-bottom: 1px solid rgba(0, 255, 102, 0.15);
             display: flex;
             flex-direction: column;
+            gap: 6px;
             z-index: 10;
         }
+        .clock-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+        .digital-clock {
+            font-size: 34px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: #ffffff;
+            font-family: var(--font-mono);
+        }
+        .top-actions {
+            display: flex;
+            gap: 6px;
+        }
+        .top-btn {
+            background: rgba(18, 26, 22, 0.9);
+            border: 1px solid var(--border-green);
+            color: var(--green-matrix);
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .top-btn:active {
+            background: rgba(0, 255, 102, 0.2);
+        }
 
+        .hud-status-row {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-top: 2px;
+        }
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: rgba(10, 16, 20, 0.85);
+            border: 1px solid var(--border-green);
+            color: var(--green-matrix);
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .status-pill .pulse {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: var(--green-matrix);
+            box-shadow: 0 0 6px var(--green-matrix);
+        }
+
+        /* Nav Tabs */
+        .nav-tabs {
+            display: flex;
+            padding: 0 16px;
+            background: var(--bg-base);
+            border-bottom: 1px solid rgba(0, 255, 102, 0.15);
+            z-index: 10;
+        }
+        .nav-tab {
+            flex: 1;
+            padding: 10px 0;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            font-family: var(--font-mono);
+            letter-spacing: 0.5px;
+            transition: all 0.2s;
+        }
+        .nav-tab.active {
+            color: var(--green-matrix);
+            border-bottom: 2px solid var(--green-matrix);
+        }
+
+        /* Views */
         .tab-view {
             flex: 1;
             display: none;
             flex-direction: column;
-            overflow-y: auto;
-            overflow-x: hidden;
-            padding: 0 16px 8px 16px;
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            -webkit-overflow-scrolling: touch;
+            overflow: hidden;
+            position: relative;
         }
         .tab-view.active {
             display: flex;
         }
 
-        /* ==============================================================================
-           TAB 1: IOS HOMESCREEN (WIDGETS & SQUIRCLE APP GRID)
-           ============================================================================== */
-        .homescreen-widgets {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-top: 8px;
-            margin-bottom: 16px;
-        }
-
-        .ios-widget {
-            background: var(--ios-card);
-            backdrop-filter: blur(30px) saturate(180%);
-            -webkit-backdrop-filter: blur(30px);
-            border: 1px solid var(--ios-card-border);
-            border-radius: 22px;
-            padding: 14px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            height: 140px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-            cursor: pointer;
-            transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1);
-        }
-        .ios-widget:active {
-            transform: scale(0.97);
-        }
-
-        .widget-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .widget-icon-pill {
-            width: 32px;
-            height: 32px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
-        }
-        .widget-pill-ai {
-            background: linear-gradient(135deg, #007aff, #00f2fe);
-            color: #ffffff;
-        }
-        .widget-pill-battery {
-            background: linear-gradient(135deg, #34c759, #30b0c7);
-            color: #ffffff;
-        }
-        .widget-status-badge {
-            font-size: 9.5px;
-            font-weight: 700;
-            padding: 2px 7px;
-            border-radius: 8px;
-            background: rgba(52, 199, 89, 0.2);
-            color: var(--ios-green);
-        }
-
-        .widget-main-title {
-            font-size: 14px;
-            font-weight: 700;
-            color: #ffffff;
-            margin-top: 6px;
-        }
-        .widget-subtitle {
-            font-size: 10.5px;
-            color: var(--ios-text-secondary);
-            margin-top: 2px;
-            line-height: 1.3;
-        }
-        .widget-footer {
-            font-size: 10px;
-            font-weight: 600;
-            color: var(--ios-teal);
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        /* iOS Spotlight Search Bar */
-        .ios-search-container {
-            margin-bottom: 20px;
-        }
-        .ios-search-bar {
-            height: 40px;
-            background: rgba(118, 118, 128, 0.24);
-            backdrop-filter: blur(25px);
-            -webkit-backdrop-filter: blur(25px);
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            padding: 0 12px;
-            gap: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        .ios-search-icon {
-            font-size: 13px;
-            color: var(--ios-text-secondary);
-        }
-        .ios-search-input {
-            flex: 1;
-            background: transparent;
-            border: none;
-            outline: none;
-            font-size: 13.5px;
-            color: #ffffff;
-            font-family: var(--font-sf);
-        }
-        .ios-search-input::placeholder {
-            color: var(--ios-text-secondary);
-        }
-
-        /* iOS Squircle App Grid */
-        .apps-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 16px 10px;
-            padding-bottom: 90px;
-        }
-
-        .app-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            cursor: pointer;
-            transition: transform 0.15s cubic-bezier(0.2, 0.9, 0.3, 1);
-        }
-        .app-item:active {
-            transform: scale(0.9);
-        }
-
-        .app-icon-squircle {
-            width: 60px;
-            height: 60px;
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 28px;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-            position: relative;
-            overflow: hidden;
-            background: rgba(44, 44, 46, 0.85);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-        }
-
-        .app-icon-squircle img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            border-radius: 14px;
-        }
-
-        .app-label-text {
-            font-size: 11px;
-            font-weight: 500;
-            color: #ffffff;
-            margin-top: 6px;
-            text-align: center;
-            max-width: 72px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
-        }
-
-        /* ==============================================================================
-           TAB 2: MR. FLOW CHAT (SIRI / IMESSAGE GLASS STYLE)
-           ============================================================================== */
-        #view-chat {
-            padding: 0;
-        }
-
-        .chat-header-bar {
-            padding: 10px 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: rgba(15, 15, 18, 0.85);
-            backdrop-filter: blur(25px);
-            -webkit-backdrop-filter: blur(25px);
-            border-bottom: 1px solid var(--ios-card-border);
-        }
-        .chat-header-left {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .chat-header-title {
-            font-size: 14px;
-            font-weight: 800;
-            color: #ffffff;
-        }
-        .chat-header-sub {
-            font-size: 10px;
-            color: var(--green-matrix);
-            font-weight: 600;
-        }
-        .chat-header-actions {
-            display: flex;
-            gap: 6px;
-        }
-        .chat-hdr-btn {
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #ffffff;
-            font-size: 11px;
-            font-weight: 700;
-            padding: 4px 10px;
-            border-radius: 12px;
-            cursor: pointer;
-        }
-        .chat-hdr-btn:active {
-            background: rgba(255, 255, 255, 0.2);
-        }
-
+        /* Chat View */
         .chat-stream {
             flex: 1;
             overflow-y: auto;
-            padding: 14px 14px 6px 14px;
+            padding: 14px 14px 90px 14px;
             display: flex;
             flex-direction: column;
             gap: 12px;
-            -webkit-overflow-scrolling: touch;
         }
 
         .msg-bubble {
-            max-width: 88%;
-            padding: 12px 16px;
-            border-radius: 20px;
-            font-size: 13.5px;
+            max-width: 90%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 13px;
             line-height: 1.5;
-            position: relative;
-            word-wrap: break-word;
+            word-break: break-word;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
         }
-
-        .msg-bubble.bot {
-            align-self: flex-start;
-            background: var(--ios-card);
-            backdrop-filter: blur(30px);
-            -webkit-backdrop-filter: blur(30px);
-            border: 1px solid var(--ios-card-border);
-            color: #f1f5f9;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-            border-bottom-left-radius: 6px;
-        }
-
         .msg-bubble.user {
             align-self: flex-end;
-            background: linear-gradient(135deg, #007aff 0%, #0056b3 100%);
+            background: rgba(0, 255, 102, 0.1);
+            border: 1px solid var(--border-green);
             color: #ffffff;
-            box-shadow: 0 4px 16px rgba(0, 122, 255, 0.35);
-            border-bottom-right-radius: 6px;
+            border-bottom-right-radius: 2px;
         }
-
+        .msg-bubble.bot {
+            align-self: flex-start;
+            background: var(--bg-card);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-bottom-left-radius: 2px;
+            font-family: var(--font-mono);
+            color: #f1f5f9;
+        }
         .sender-badge {
             font-size: 9.5px;
             font-weight: 800;
             letter-spacing: 0.5px;
-            color: var(--cyan-matrix);
-            margin-bottom: 6px;
+            margin-bottom: 4px;
             display: flex;
             align-items: center;
-            gap: 4px;
+            gap: 5px;
+        }
+        .msg-bubble.user .sender-badge { color: var(--green-matrix); }
+        .msg-bubble.bot .sender-badge { color: var(--cyan-matrix); }
+
+        /* MARKDOWN STYLES */
+        .msg-bubble.bot pre {
+            background: #050911;
+            border: 1px solid rgba(0, 242, 254, 0.2);
+            border-radius: 6px;
+            padding: 8px 10px;
+            margin: 6px 0;
+            overflow-x: auto;
+            font-size: 11.5px;
+            color: #00ff66;
+            font-family: var(--font-mono);
+        }
+        .msg-bubble.bot code.inline-code {
+            background: rgba(0, 242, 254, 0.12);
+            color: #00f2fe;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-size: 11.5px;
+            font-family: var(--font-mono);
+        }
+        .msg-bubble.bot h1, .msg-bubble.bot h2, .msg-bubble.bot h3, .msg-bubble.bot h4 {
+            color: #ffffff;
+            margin: 8px 0 4px 0;
+            font-size: 13.5px;
+        }
+        .msg-bubble.bot ul, .msg-bubble.bot ol {
+            margin: 4px 0 4px 18px;
+            padding: 0;
+        }
+        .msg-bubble.bot blockquote {
+            border-left: 3px solid var(--cyan-matrix);
+            padding-left: 8px;
+            margin: 6px 0;
+            color: #94a3b8;
         }
 
-        /* Theater Mode Focus Stage */
-        .execution-focus-stage {
-            background: rgba(10, 14, 20, 0.95);
-            border: 1px solid rgba(0, 242, 254, 0.35);
-            border-radius: 18px;
-            margin: 10px 14px;
+        /* ==============================================================================
+           PINNED ACTIVE TASK HUD BAR
+           ============================================================================== */
+        .active-task-bar {
+            position: absolute;
+            bottom: 56px;
+            left: 12px;
+            right: 12px;
+            background: rgba(8, 14, 23, 0.95);
+            border: 1px solid var(--border-cyan);
+            border-radius: 8px;
+            padding: 8px 12px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 18px rgba(0, 242, 254, 0.25);
+            z-index: 20;
+            backdrop-filter: blur(10px);
+            animation: pulseActiveBorder 1.5s infinite alternate;
+        }
+        @keyframes pulseActiveBorder {
+            0% { border-color: rgba(0, 242, 254, 0.3); box-shadow: 0 0 8px rgba(0, 242, 254, 0.2); }
+            100% { border-color: rgba(0, 242, 254, 0.8); box-shadow: 0 0 16px rgba(0, 242, 254, 0.5); }
+        }
+        .active-task-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
             overflow: hidden;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+            font-size: 11px;
+            font-family: var(--font-mono);
+        }
+        .active-task-spinner {
+            width: 10px;
+            height: 10px;
+            border: 2px solid rgba(0, 242, 254, 0.3);
+            border-top-color: #00f2fe;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .active-task-cmd {
+            color: #f1f5f9;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 220px;
+        }
+        .active-task-timer {
+            font-size: 10px;
+            color: var(--cyan-matrix);
+            font-weight: 800;
+            font-family: var(--font-mono);
+        }
+
+        /* ==============================================================================
+           FLOWORK OPERATIONAL FOCUS STAGE (THEATER MODE — PARITY WITH DESKTOP MRFLOW)
+           ============================================================================== */
+        .execution-focus-stage {
+            flex: 1;
             display: flex;
             flex-direction: column;
+            background: #060b14;
+            padding: 12px;
+            gap: 10px;
+            overflow: hidden;
+            position: relative;
+            z-index: 20;
+            min-height: 0;
         }
-
         .stage-header {
-            padding: 10px 14px;
-            background: rgba(16, 24, 36, 0.95);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            border-bottom: 1px solid rgba(0, 242, 254, 0.2);
+            padding: 8px 10px;
+            background: rgba(12, 20, 34, 0.95);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 8px;
+            flex-shrink: 0;
+            font-family: var(--font-mono);
         }
         .stage-tool-info {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 7px;
+            overflow: hidden;
         }
+        .stage-icon { font-size: 15px; }
         .stage-tool-name {
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 800;
             color: #ffffff;
-            font-family: var(--font-mono);
+            letter-spacing: 0.5px;
         }
         .stage-status-badge {
-            font-size: 9px;
-            font-weight: 800;
+            font-size: 8.5px;
             padding: 2px 6px;
-            border-radius: 6px;
+            border-radius: 4px;
+            font-weight: 800;
+            text-transform: uppercase;
         }
         .stage-status-badge.running {
-            background: rgba(255, 165, 2, 0.2);
-            color: #ffa502;
-            border: 1px solid #ffa502;
+            background: rgba(251, 191, 36, 0.15);
+            border: 1px solid rgba(251, 191, 36, 0.5);
+            color: #fbbf24;
+            animation: stagePulse 0.4s infinite alternate;
         }
-        .stage-status-badge.executed {
-            background: rgba(0, 255, 102, 0.2);
+        .stage-status-badge.success {
+            background: rgba(0, 255, 102, 0.15);
+            border: 1px solid rgba(0, 255, 102, 0.5);
             color: #00ff66;
-            border: 1px solid #00ff66;
+        }
+        .stage-status-badge.error {
+            background: rgba(255, 71, 87, 0.15);
+            border: 1px solid rgba(255, 71, 87, 0.5);
+            color: #ff4757;
+        }
+        @keyframes stagePulse {
+            0% { opacity: 0.6; transform: scale(0.97); }
+            100% { opacity: 1; transform: scale(1.03); filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.6)); }
+        }
+        .stage-header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
         .stage-timer {
             font-family: var(--font-mono);
-            font-size: 11px;
-            color: #ffa502;
+            font-size: 10.5px;
             font-weight: 700;
+            color: #fbbf24;
         }
         .stage-toggle-history-btn {
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            color: #ffffff;
-            border-radius: 10px;
             padding: 3px 8px;
-            font-size: 10px;
-            font-weight: 700;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(0, 255, 102, 0.25);
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 9.5px;
+            color: #c0f7cc;
             cursor: pointer;
-            margin-left: 8px;
+            transition: all 0.15s ease;
         }
-
+        .stage-toggle-history-btn:hover {
+            background: rgba(0, 255, 102, 0.2);
+            border-color: #00ff66;
+            color: #ffffff;
+        }
         .stage-reason-box {
-            padding: 8px 14px;
-            background: rgba(6, 10, 16, 0.95);
-            border-bottom: 1px solid rgba(0, 242, 254, 0.1);
+            padding: 7px 10px;
+            background: rgba(10, 18, 30, 0.9);
+            border-left: 3px solid #00f2fe;
+            border-radius: 0 6px 6px 0;
+            font-family: var(--font-mono);
+            flex-shrink: 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         }
         .stage-reason-tag {
-            font-size: 8.5px;
+            font-size: 8px;
             font-weight: 800;
-            color: var(--cyan-matrix);
-            letter-spacing: 0.5px;
+            color: #00f2fe;
+            letter-spacing: 0.8px;
+            margin-bottom: 2px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .stage-reason-tag::before {
+            content: "";
+            display: inline-block;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #00f2fe;
+            box-shadow: 0 0 6px #00f2fe;
         }
         .stage-reason-text {
-            font-size: 11.5px;
+            font-size: 10.5px;
             color: #e2e8f0;
-            margin-top: 2px;
-            font-family: var(--font-mono);
+            line-height: 1.4;
+            word-break: break-word;
         }
-
         .stage-viewport-card {
-            padding: 10px 14px;
-            background: rgba(4, 7, 12, 0.98);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #020509;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+            min-height: 180px;
         }
         .stage-viewport-topbar {
+            padding: 6px 10px;
+            background: rgba(15, 24, 40, 0.95);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
             display: flex;
+            align-items: center;
             justify-content: space-between;
             font-family: var(--font-mono);
-            font-size: 10px;
-            color: var(--ios-text-secondary);
-            margin-bottom: 6px;
+            font-size: 9.5px;
+            color: #94a3b8;
+            flex-shrink: 0;
+        }
+        .stage-target-path {
+            color: #e2e8f0;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 240px;
+        }
+        .stage-meta-info {
+            font-size: 8.5px;
+            color: #64748b;
         }
         .stage-viewport-body {
-            font-family: var(--font-mono);
-            font-size: 11px;
-            color: var(--green-matrix);
-            background: rgba(0, 0, 0, 0.6);
+            flex: 1;
+            overflow-y: auto;
             padding: 10px;
-            border-radius: 10px;
-            max-height: 180px;
+            position: relative;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            line-height: 1.5;
+            color: #cbd5e1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .stage-viewport-body .term-stdout-stream {
+            margin-top: 6px;
+            padding: 6px 8px;
+            background: rgba(0, 0, 0, 0.65);
+            border-radius: 4px;
+            border: 1px solid rgba(0, 255, 102, 0.2);
+            color: #00ff66;
+            max-height: 120px;
             overflow-y: auto;
             white-space: pre-wrap;
+            font-size: 9px;
             word-break: break-all;
         }
+        .fl-scan-beam {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00f2fe, #00ff66, transparent);
+            box-shadow: 0 0 8px #00f2fe;
+            animation: scanHorizontal 1.8s ease-in-out infinite alternate;
+            z-index: 5;
+        }
+        @keyframes scanHorizontal {
+            0% { transform: translateY(0); opacity: 0.3; }
+            50% { opacity: 1; }
+            100% { transform: translateY(80px); opacity: 0.3; }
+        }
 
-        /* Collapsible Monospace Accordion */
+        /* ==============================================================================
+           COLLAPSIBLE TOOL EXECUTION LOG (PARITY WITH MRFLOW SIDEBAR)
+           ============================================================================== */
         details.tool-exec-log {
             margin: 6px 0;
-            border-radius: 8px;
+            border-radius: 6px;
             border: 1px solid rgba(0, 242, 254, 0.25);
             background: rgba(8, 14, 23, 0.95);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
             overflow: hidden;
             font-family: var(--font-mono);
         }
@@ -750,7 +531,7 @@
             flex-shrink: 0;
         }
         .tool-exec-summary-left .tool-exec-summary-names {
-            color: var(--ios-text-secondary);
+            color: var(--text-muted);
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -776,321 +557,250 @@
             padding: 3px 0;
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         }
-        .tool-exec-row.success .tool-exec-status { color: var(--green-matrix); font-weight: 800; }
-        .tool-exec-row.error .tool-exec-status { color: var(--ios-red); font-weight: 800; }
-        .tool-exec-name { color: var(--cyan-matrix); font-weight: 700; }
+        .tool-exec-status { font-weight: 800; }
+        .tool-exec-row.success .tool-exec-status { color: #00ff66; }
+        .tool-exec-row.error .tool-exec-status { color: #ff4757; }
+        .tool-exec-name { color: #00f2fe; font-weight: 700; }
         .tool-exec-target { color: #cbd5e1; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .tool-exec-time { color: #64748b; font-size: 9px; }
 
-        /* Quick Prompts Bar */
-        .quick-prompts-row {
+        /* Input Controls */
+        .quick-prompts {
+            position: absolute;
+            bottom: 54px;
+            left: 0;
+            right: 0;
+            padding: 0 14px;
             display: flex;
             gap: 8px;
-            padding: 4px 14px;
             overflow-x: auto;
-            white-space: nowrap;
+            z-index: 5;
         }
         .quick-chip {
-            padding: 6px 12px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 16px;
+            background: rgba(12, 18, 24, 0.92);
+            border: 1px solid var(--border-green);
+            color: #c0f7cc;
             font-size: 11px;
-            font-weight: 600;
-            color: #e2e8f0;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 16px;
+            white-space: nowrap;
             cursor: pointer;
-            backdrop-filter: blur(15px);
+            backdrop-filter: blur(8px);
         }
-        .quick-chip:active {
-            background: rgba(255, 255, 255, 0.18);
+        .input-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 8px 12px;
+            background: linear-gradient(180deg, rgba(5,6,8,0.7) 0%, rgba(5,6,8,0.98) 100%);
+            border-top: 1px solid rgba(0, 255, 102, 0.15);
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+        .input-bar input {
+            flex: 1;
+            background: rgba(12, 18, 24, 0.95);
+            border: 1px solid var(--border-green);
+            border-radius: 8px;
+            padding: 9px 12px;
+            color: #ffffff;
+            font-size: 12.5px;
+            font-family: var(--font-mono);
+            outline: none;
+        }
+        .input-bar input:focus {
+            border-color: var(--green-matrix);
+            box-shadow: 0 0 8px rgba(0, 255, 102, 0.3);
+        }
+        .input-bar button {
+            background: var(--green-matrix);
+            color: #000000;
+            border: none;
+            border-radius: 8px;
+            padding: 0 16px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: var(--font-mono);
         }
 
-        /* iOS Chat Input Bar */
-        .chat-input-wrapper {
-            padding: 8px 14px 85px 14px;
-        }
-        .chat-input-bar {
+        /* Router & Quota Tab */
+        .glass-panel {
+            margin: 14px;
+            padding: 14px;
+            border-radius: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-green);
             display: flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(28, 28, 30, 0.85);
-            backdrop-filter: blur(25px);
-            -webkit-backdrop-filter: blur(25px);
-            border: 1px solid var(--ios-card-border);
-            border-radius: 24px;
-            padding: 4px 6px 4px 14px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            flex-direction: column;
+            gap: 10px;
         }
-        .chat-input-bar input {
-            flex: 1;
-            background: transparent;
-            border: none;
-            outline: none;
-            color: #ffffff;
-            font-size: 13.5px;
-            font-family: var(--font-sf);
-        }
-        .chat-input-bar input::placeholder {
-            color: var(--ios-text-secondary);
-        }
-        .chat-send-btn {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            background: var(--ios-blue);
-            border: none;
-            color: #ffffff;
-            font-size: 13px;
+        .panel-heading {
+            font-size: 12px;
             font-weight: 800;
+            font-family: var(--font-mono);
+            color: var(--green-matrix);
+            display: flex;
+            justify-content: space-between;
+        }
+        .btn-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .btn-main {
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: rgba(0, 255, 102, 0.1);
+            border: 1px solid var(--border-green);
+            color: #ffffff;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            cursor: pointer;
-            transition: transform 0.15s;
-        }
-        .chat-send-btn:active {
-            transform: scale(0.9);
-        }
-
-        /* ==============================================================================
-           TAB 3: CONTROL CENTER & ROUTER SETTINGS
-           ============================================================================== */
-        #view-router {
-            padding: 8px 16px 85px 16px;
-        }
-        .settings-header {
-            font-size: 24px;
-            font-weight: 800;
-            color: #ffffff;
-            margin-bottom: 12px;
-            letter-spacing: -0.5px;
-        }
-        .settings-card {
-            background: var(--ios-card);
-            backdrop-filter: blur(30px) saturate(180%);
-            -webkit-backdrop-filter: blur(30px);
-            border: 1px solid var(--ios-card-border);
-            border-radius: 18px;
-            padding: 14px;
-            margin-bottom: 14px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-        }
-        .settings-card-title {
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--ios-text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .settings-actions-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
             gap: 8px;
+            font-family: var(--font-mono);
         }
-        .settings-btn {
-            padding: 10px;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 12px;
-            color: #ffffff;
-            font-size: 11px;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            text-align: left;
-        }
-        .settings-btn:active {
-            background: rgba(255, 255, 255, 0.15);
-        }
+        .btn-main:active { background: rgba(0, 255, 102, 0.25); }
         .accounts-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 11px;
-            margin-top: 6px;
+            font-size: 10.5px;
+            font-family: var(--font-mono);
+            margin-top: 4px;
         }
         .accounts-table th {
             text-align: left;
-            padding: 6px;
-            color: var(--ios-text-secondary);
-            font-size: 10px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 6px 4px;
+            color: var(--text-muted);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
         }
         .accounts-table td {
-            padding: 8px 6px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            color: #ffffff;
+            padding: 6px 4px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
         }
+        .badge-active { color: var(--green-matrix); font-weight: 800; }
+        .badge-cd { color: var(--amber-warn); font-weight: 800; }
 
-        /* ==============================================================================
-           FLOATING IOS FROSTED BLUR DOCK (BOTTOM)
-           ============================================================================== */
-        .ios-dock-wrapper {
-            position: absolute;
-            bottom: 12px;
-            left: 0;
-            right: 0;
+        /* Apps Drawer Tab */
+        .apps-search-bar {
+            padding: 12px 14px 6px 14px;
+        }
+        .apps-search-bar input {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-green);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: #ffffff;
+            font-size: 12px;
+            font-family: var(--font-mono);
+            outline: none;
+        }
+        .apps-grid {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px 10px;
+            align-content: start;
+        }
+        .app-item {
             display: flex;
             flex-direction: column;
             align-items: center;
-            z-index: 150;
-            pointer-events: none;
+            gap: 6px;
+            cursor: pointer;
         }
-
-        .ios-dock {
-            width: calc(100% - 32px);
-            max-width: 360px;
-            height: 68px;
-            background: var(--ios-dock);
-            backdrop-filter: blur(40px) saturate(190%);
-            -webkit-backdrop-filter: blur(40px);
-            border-radius: 34px;
-            border: 1px solid var(--ios-dock-border);
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.2);
-            display: flex;
-            align-items: center;
-            justify-content: space-around;
-            padding: 0 10px;
-            pointer-events: auto;
-        }
-
-        .dock-item {
-            width: 50px;
-            height: 50px;
-            border-radius: 14px;
+        .app-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(14, 24, 20, 0.9);
+            border: 1px solid var(--border-green);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 24px;
-            cursor: pointer;
-            position: relative;
-            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            font-size: 22px;
+            overflow: hidden;
         }
-        .dock-item:active {
-            transform: scale(0.88);
+        .app-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
-        .dock-item.active {
-            box-shadow: 0 0 16px rgba(0, 122, 255, 0.6), 0 4px 12px rgba(0, 0, 0, 0.4);
-            border: 1.5px solid #ffffff;
-        }
-
-        .dock-icon-home {
-            background: linear-gradient(135deg, #34c759, #30b0c7);
-        }
-        .dock-icon-chat {
-            background: linear-gradient(135deg, #007aff, #5856d6);
-        }
-        .dock-icon-router {
-            background: linear-gradient(135deg, #8e8e93, #636366);
-        }
-        .dock-icon-history {
-            background: linear-gradient(135deg, #ff9500, #ff3b30);
+        .app-label {
+            font-size: 10px;
+            color: #c4d7c8;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 70px;
+            font-family: var(--font-mono);
         }
 
-        /* iOS Home Bar */
-        .ios-home-bar {
-            width: 135px;
-            height: 4.5px;
-            background: rgba(255, 255, 255, 0.7);
-            border-radius: 3px;
-            margin-top: 8px;
-            cursor: pointer;
-            pointer-events: auto;
-            transition: opacity 0.2s;
-        }
-        .ios-home-bar:active {
-            opacity: 1;
-            transform: scale(0.96);
-        }
-
-        /* ==============================================================================
-           HISTORY DRAWER (IOS SHEET STYLE)
-           ============================================================================== */
+        /* History Drawer Modal */
         .drawer-overlay {
-            position: fixed;
+            position: absolute;
             top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0, 0, 0, 0.6);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            z-index: 300;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(4px);
+            z-index: 50;
+            display: none;
         }
-        .drawer-overlay.open {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
+        .drawer-overlay.open { display: block; }
         .history-drawer {
-            position: fixed;
-            bottom: 0; left: 0; right: 0;
-            max-height: 80vh;
-            background: #1c1c1e;
-            border-top-left-radius: 28px;
-            border-top-right-radius: 28px;
-            border-top: 1px solid rgba(255, 255, 255, 0.15);
-            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.7);
-            z-index: 310;
+            position: absolute;
+            top: 0; bottom: 0; left: 0;
+            width: 85%;
+            max-width: 360px;
+            background: #090e14;
+            border-right: 1px solid var(--border-green);
+            z-index: 51;
             display: flex;
             flex-direction: column;
-            transform: translateY(100%);
-            transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+            transform: translateX(-100%);
+            transition: transform 0.25s ease-out;
+            box-shadow: 10px 0 30px rgba(0,0,0,0.8);
         }
-        .history-drawer.open {
-            transform: translateY(0);
-        }
-
-        .history-grabber {
-            width: 38px;
-            height: 4.5px;
-            background: rgba(255, 255, 255, 0.3);
-            border-radius: 3px;
-            margin: 10px auto 4px auto;
-        }
-        .history-header {
-            padding: 12px 18px;
+        .history-drawer.open { transform: translateX(0); }
+        .drawer-header {
+            padding: 24px 16px 12px 16px;
+            border-bottom: 1px solid rgba(0, 255, 102, 0.2);
             display: flex;
-            align-items: center;
             justify-content: space-between;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            align-items: center;
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--green-matrix);
+            font-family: var(--font-mono);
         }
-        .history-title {
-            font-size: 16px;
-            font-weight: 700;
-            color: #ffffff;
-        }
-        .history-list {
+        .drawer-list {
             flex: 1;
             overflow-y: auto;
-            padding: 12px 18px 40px 18px;
+            padding: 12px;
             display: flex;
             flex-direction: column;
             gap: 8px;
         }
         .session-card {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 14px;
+            background: rgba(14, 22, 28, 0.95);
+            border: 1px solid rgba(0, 255, 102, 0.2);
+            border-radius: 8px;
             padding: 10px 12px;
+            cursor: pointer;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            cursor: pointer;
         }
-        .session-card:active {
-            background: rgba(255, 255, 255, 0.1);
-        }
-        .session-info {
-            flex: 1;
-            overflow: hidden;
-        }
+        .session-card:active { border-color: var(--green-matrix); }
         .session-title {
             font-size: 12px;
             font-weight: 700;
@@ -1098,371 +808,199 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            max-width: 220px;
+            font-family: var(--font-mono);
         }
         .session-meta {
             font-size: 10px;
-            color: var(--ios-text-secondary);
-            margin-top: 2px;
+            color: var(--text-muted);
+            margin-top: 3px;
+            font-family: var(--font-mono);
         }
         .del-btn {
             background: transparent;
             border: none;
-            color: var(--ios-red);
+            color: #ff4757;
             font-size: 14px;
-            padding: 4px 8px;
+            padding: 4px 6px;
             cursor: pointer;
         }
     </style>
 </head>
 <body>
-    <div class="ambient-blur"></div>
 
-    <!-- IOS TOP BAR & DYNAMIC ISLAND -->
-    <div class="ios-top-bar">
-        <div class="status-left">
-            <span class="ios-clock" id="digitalClock">09:41</span>
-            <span class="ios-carrier">5G</span>
-        </div>
-
-        <!-- Dynamic Island -->
-        <div class="dynamic-island-container">
-            <div class="dynamic-island" id="dynamicIsland" onclick="toggleDynamicIsland()">
-                <div class="island-leading">
-                    <div class="island-pulse" id="islandPulse"></div>
-                    <span class="island-title" id="islandTitle">Mr. Flow</span>
-                </div>
-                <div class="island-trailing">
-                    <div class="island-sensor"></div>
-                </div>
-            </div>
-
-            <!-- Dynamic Island Dropdown Card -->
-            <div class="island-expanded-modal" id="dynamicIslandExpanded">
-                <div class="island-modal-header">
-                    <div class="island-modal-title">
-                        <span>🤖</span>
-                        <span>Mr. Flow Sovereign Status</span>
-                    </div>
-                    <span style="font-size:10px;font-weight:700;color:var(--green-matrix);" id="islandStatusBadge">ONLINE</span>
-                </div>
-                <div class="island-stats-grid">
-                    <div class="island-stat-card">
-                        <div class="island-stat-label">Router :9099</div>
-                        <div class="island-stat-val" id="islandRouterVal">Online</div>
-                    </div>
-                    <div class="island-stat-card">
-                        <div class="island-stat-label">Model Pool</div>
-                        <div class="island-stat-val" id="islandPoolVal">12 Accounts</div>
-                    </div>
-                    <div class="island-stat-card">
-                        <div class="island-stat-label">Battery</div>
-                        <div class="island-stat-val" id="islandBatteryVal">100% (5.0V)</div>
-                    </div>
-                    <div class="island-stat-card">
-                        <div class="island-stat-label">AdShield</div>
-                        <div class="island-stat-val">Active (0 Ads)</div>
-                    </div>
-                </div>
-                <div class="island-modal-actions">
-                    <button class="island-btn island-btn-primary" onclick="collapseDynamicIsland(); switchTab('chat');">💬 Open Chat</button>
-                    <button class="island-btn island-btn-secondary" onclick="collapseDynamicIsland(); switchTab('router');">🎛️ Settings</button>
-                    <button class="island-btn island-btn-secondary" onclick="collapseDynamicIsland(); openHistoryDrawer();">📜 History</button>
-                </div>
+    <!-- TOP HUD -->
+    <div class="top-hud">
+        <div class="clock-row">
+            <div class="digital-clock" id="digitalClock">05:00</div>
+            <div class="top-actions">
+                <button class="top-btn" onclick="openHistoryDrawer()">📜 History</button>
+                <button class="top-btn" onclick="startNewSession()">➕ New</button>
             </div>
         </div>
-
-        <div class="status-right">
-            <div class="ios-signal">
-                <div class="ios-signal-bar" style="height:3px;"></div>
-                <div class="ios-signal-bar" style="height:5px;"></div>
-                <div class="ios-signal-bar" style="height:7.5px;"></div>
-                <div class="ios-signal-bar" style="height:10px;"></div>
+        <div class="hud-status-row">
+            <div class="status-pill" onclick="switchTab('router')">
+                <div class="pulse"></div>
+                <span id="router-pill-txt">ROUTER 9099: ONLINE</span>
             </div>
-            <div class="ios-wifi-icon">📶</div>
-            <div class="ios-battery-pill">
-                <div class="ios-battery-fill" id="iosBatteryFill"></div>
+            <div class="status-pill" onclick="switchTab('router')">
+                <span id="pool-pill-txt">POOL: 12 ACCOUNTS</span>
+            </div>
+            <div class="status-pill">
+                <span>🛡️ ADSHIELD: 0 ADS</span>
             </div>
         </div>
     </div>
 
-    <!-- MAIN VIEWPORT -->
-    <div class="main-viewport">
-
-        <!-- TAB 1: IOS HOMESCREEN (WIDGETS & SQUIRCLE APPS) -->
-        <div id="view-home" class="tab-view active">
-            <!-- iOS Widgets Grid -->
-            <div class="homescreen-widgets">
-                <div class="ios-widget" onclick="switchTab('chat')">
-                    <div class="widget-top">
-                        <div class="widget-icon-pill widget-pill-ai">🤖</div>
-                        <span class="widget-status-badge">SOVEREIGN</span>
-                    </div>
-                    <div>
-                        <div class="widget-main-title">Mr. Flow AI</div>
-                        <div class="widget-subtitle" id="widgetSubAI">12 Models Online • Ready for instructions</div>
-                    </div>
-                    <div class="widget-footer">Tanya Mr. Flow ➜</div>
-                </div>
-
-                <div class="ios-widget" onclick="switchTab('router')">
-                    <div class="widget-top">
-                        <div class="widget-icon-pill widget-pill-battery">🔋</div>
-                        <span class="widget-status-badge">100%</span>
-                    </div>
-                    <div>
-                        <div class="widget-main-title">Control Center</div>
-                        <div class="widget-subtitle" id="widgetSubSys">AdShield: Active • Port 9099 Gateway</div>
-                    </div>
-                    <div class="widget-footer">Kelola Router ➜</div>
-                </div>
-            </div>
-
-            <!-- Spotlight Search Bar -->
-            <div class="ios-search-container">
-                <div class="ios-search-bar">
-                    <span class="ios-search-icon">🔍</span>
-                    <input type="text" class="ios-search-input" id="appSearchInput" placeholder="Cari aplikasi atau tanya Mr. Flow..." oninput="filterApps()" onkeydown="handleSearchKey(event)">
-                </div>
-            </div>
-
-            <!-- iOS Squircle App Grid -->
-            <div class="apps-grid" id="appsGrid">
-                <!-- Populated dynamically via Android.getInstalledApps() -->
-            </div>
-        </div>
-
-        <!-- TAB 2: MR. FLOW CHAT (SIRI / IMESSAGE GLASS STYLE) -->
-        <div id="view-chat" class="tab-view">
-            <div class="chat-header-bar">
-                <div class="chat-header-left">
-                    <button class="chat-hdr-btn" onclick="switchTab('home')">← Home</button>
-                    <div>
-                        <div class="chat-header-title">Mr. Flow Companion</div>
-                        <div class="chat-header-sub">● Sovereign Core Active</div>
-                    </div>
-                </div>
-                <div class="chat-header-actions">
-                    <button class="chat-hdr-btn" onclick="openHistoryDrawer()">📜 History</button>
-                    <button class="chat-hdr-btn" onclick="startNewSession()">➕ New</button>
-                </div>
-            </div>
-
-            <!-- FOCUSED OPERATIONAL STAGE (THEATER MODE — PARITY WITH DESKTOP MRFLOW) -->
-            <div class="execution-focus-stage" id="executionFocusStage" style="display:none;">
-                <div class="stage-header">
-                    <div class="stage-tool-info">
-                        <span class="stage-icon" id="stageIcon">⚙️</span>
-                        <span class="stage-tool-name" id="stageToolName">android_actuator</span>
-                        <span class="stage-status-badge running" id="stageStatusBadge">RUNNING</span>
-                    </div>
-                    <div class="stage-header-right">
-                        <span class="stage-timer" id="stageTimer">0.0s</span>
-                        <button class="stage-toggle-history-btn" id="btnToggleHistoryInStage" onclick="toggleHistoryInStage()" title="Lihat Riwayat Chat">
-                            Lihat Chat 💬
-                        </button>
-                    </div>
-                </div>
-
-                <div class="stage-reason-box" id="stageReasonBox">
-                    <div class="stage-reason-tag">OPERATIONAL REASON &amp; GOAL</div>
-                    <div class="stage-reason-text" id="stageReasonText">
-                        Executing sovereign mobile automation...
-                    </div>
-                </div>
-
-                <div class="stage-viewport-card" id="stageViewportCard">
-                    <div class="stage-viewport-topbar">
-                        <span class="stage-target-path" id="stageTargetPath">target...</span>
-                        <span class="stage-meta-info" id="stageMetaInfo">Live Inode Execution</span>
-                    </div>
-                    <div class="stage-viewport-body" id="stageViewportBody">
-                        <!-- Dynamic Tool Animation & Output Stream -->
-                    </div>
-                </div>
-            </div>
-
-            <div class="chat-stream" id="chatStream">
-                <div class="msg-bubble bot">
-                    <div class="sender-badge">MR. FLOW // SYSTEM CORE</div>
-                    Salam, Architect AWENKAUDICO. FlowOS Mobile Sovereign Companion aktif.<br><br>
-                    • Platform: <code>Android 14 (FlowOS Mobile)</code><br>
-                    • Engine: <code>/system/bin/mrflow</code><br>
-                    • Router: <code>127.0.0.1:9099</code><br>
-                    • Mode: <code>iOS Pro Edition</code><br><br>
-                    Gunakan chat ini untuk eksekusi tugas, otomasi sistem, atau pembuatan skrip mandiri.
-                </div>
-            </div>
-
-            <div class="quick-prompts-row">
-                <div class="quick-chip" onclick="quickSend('Cek status router dan pool akun via http://127.0.0.1:9099/auth/router/status')">📊 Cek Akun</div>
-                <div class="quick-chip" onclick="quickSend('Ambil tangkapan layar perangkat')">📸 Screenshot</div>
-                <div class="quick-chip" onclick="quickSend('Cek persentase dan status baterai')">🔋 Status Baterai</div>
-                <div class="quick-chip" onclick="quickSend('Sebutkan tools aktif FlowOS Mobile')">💡 List Tools</div>
-                <div class="quick-chip" onclick="switchTab('router')">🎛️ Control Center</div>
-            </div>
-
-            <div class="chat-input-wrapper">
-                <form class="chat-input-bar" onsubmit="handleSend(event)">
-                    <input type="text" id="chatInput" placeholder="Tanya Mr. Flow atau beri perintah..." autocomplete="off">
-                    <button type="submit" class="chat-send-btn">▲</button>
-                </form>
-            </div>
-        </div>
-
-        <!-- TAB 3: CONTROL CENTER & ROUTER SETTINGS -->
-        <div id="view-router" class="tab-view">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-                <div class="settings-header" style="margin-bottom:0;">Control Center</div>
-                <button class="chat-hdr-btn" onclick="switchTab('home')">← Home</button>
-            </div>
-
-            <div class="settings-card">
-                <div class="settings-card-title">
-                    <span>Sovereign Auth &amp; Gateway</span>
-                    <span id="authStatusTxt" style="color:var(--green-matrix);font-weight:800;">ONLINE</span>
-                </div>
-                <div class="settings-actions-grid">
-                    <button class="settings-btn" onclick="loginFloworkPortal()">🔑 Login Portal</button>
-                    <button class="settings-btn" onclick="addGoogleAccount()">➕ Add Account</button>
-                    <button class="settings-btn" onclick="syncCloudVault()">☁️ Sync Cloud</button>
-                    <button class="settings-btn" onclick="clearAllCooldowns()">⚡ Clear Cooldowns</button>
-                    <button class="settings-btn" style="grid-column:span 2;" onclick="restartRouterDaemon()">🔄 Restart Router Daemon</button>
-                </div>
-            </div>
-
-            <div class="settings-card" style="flex:1;">
-                <div class="settings-card-title">
-                    <span>Model Pool Accounts</span>
-                    <span id="accountsCountTxt" style="color:var(--ios-teal);font-weight:800;">12 ACCOUNTS</span>
-                </div>
-                <table class="accounts-table">
-                    <thead>
-                        <tr>
-                            <th>ACCOUNT</th>
-                            <th>STATUS</th>
-                            <th>COOLDOWN</th>
-                        </tr>
-                    </thead>
-                    <tbody id="accountsTableBody">
-                        <tr><td colspan="3" style="text-align:center;color:var(--ios-text-secondary);">Memuat status akun...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
+    <!-- TABS -->
+    <div class="nav-tabs">
+        <div class="nav-tab active" id="tab-btn-chat" onclick="switchTab('chat')">MR. FLOW</div>
+        <div class="nav-tab" id="tab-btn-router" onclick="switchTab('router')">ROUTER & QUOTA</div>
+        <div class="nav-tab" id="tab-btn-apps" onclick="switchTab('apps')">APPS DRAWER</div>
     </div>
 
-    <!-- FLOATING IOS FROSTED BLUR DOCK (BOTTOM) -->
-    <div class="ios-dock-wrapper">
-        <div class="ios-dock">
-            <div class="dock-item dock-icon-home active" id="dock-home" onclick="switchTab('home')" title="Home">
-                🏠
+    <!-- TAB 1: MR. FLOW CHAT -->
+    <div id="view-chat" class="tab-view active">
+        <!-- FOCUSED OPERATIONAL STAGE (THEATER MODE — PARITY WITH DESKTOP MRFLOW) -->
+        <div class="execution-focus-stage" id="executionFocusStage" style="display:none;">
+            <div class="stage-header">
+                <div class="stage-tool-info">
+                    <span class="stage-icon" id="stageIcon">⚙️</span>
+                    <span class="stage-tool-name" id="stageToolName">android_actuator</span>
+                    <span class="stage-status-badge running" id="stageStatusBadge">RUNNING</span>
+                </div>
+                <div class="stage-header-right">
+                    <span class="stage-timer" id="stageTimer">0.0s</span>
+                    <button class="stage-toggle-history-btn" id="btnToggleHistoryInStage" onclick="toggleHistoryInStage()" title="Lihat Riwayat Chat">
+                        Lihat Chat 💬
+                    </button>
+                </div>
             </div>
-            <div class="dock-item dock-icon-chat" id="dock-chat" onclick="switchTab('chat')" title="Mr. Flow">
-                🤖
+
+            <div class="stage-reason-box" id="stageReasonBox">
+                <div class="stage-reason-tag">OPERATIONAL REASON &amp; GOAL</div>
+                <div class="stage-reason-text" id="stageReasonText">
+                    Executing sovereign mobile automation...
+                </div>
             </div>
-            <div class="dock-item dock-icon-router" id="dock-router" onclick="switchTab('router')" title="Control Center">
-                🎛️
-            </div>
-            <div class="dock-item dock-icon-history" id="dock-history" onclick="openHistoryDrawer()" title="History">
-                📜
+
+            <div class="stage-viewport-card" id="stageViewportCard">
+                <div class="stage-viewport-topbar">
+                    <span class="stage-target-path" id="stageTargetPath">target...</span>
+                    <span class="stage-meta-info" id="stageMetaInfo">Live Inode Execution</span>
+                </div>
+                <div class="stage-viewport-body" id="stageViewportBody">
+                    <!-- Dynamic Tool Animation & Output Stream -->
+                </div>
             </div>
         </div>
-        <!-- iOS Home Indicator Pill -->
-        <div class="ios-home-bar" onclick="window.onHomePressed()" title="Home"></div>
+
+        <div class="chat-stream" id="chatStream">
+            <div class="msg-bubble bot">
+                <div class="sender-badge">MR. FLOW // SYSTEM CORE</div>
+                Salam, Architect AWENKAUDICO. FlowOS Sovereign Companion aktif.<br><br>
+                • Platform: <code>Android 14 (FlowOS Mobile)</code><br>
+                • Engine: <code>/system/bin/mrflow</code><br>
+                • Router: <code>127.0.0.1:9099</code><br>
+                • Chat History: <code>/data/floworkos/history/chats/</code><br><br>
+                Gunakan tab ini untuk interaksi chat, audit sistem, atau instruksi otomatisasi Android.
+            </div>
+        </div>
+
+        <!-- PINNED ACTIVE TASK HUD BAR -->
+        <div class="active-task-bar" id="activeTaskBar">
+            <div class="active-task-left">
+                <div class="active-task-spinner"></div>
+                <span id="activeTaskIcon">⚡</span>
+                <span id="activeTaskLabel" style="color:var(--cyan-matrix);font-weight:800;">Executing:</span>
+                <span class="active-task-cmd" id="activeTaskCmd">menjalankan...</span>
+            </div>
+            <span class="active-task-timer" id="activeTaskTimer">0.1s</span>
+        </div>
+
+        <div class="quick-prompts">
+            <div class="quick-chip" onclick="quickSend('Cek status router dan pool akun via http://127.0.0.1:9099/auth/router/status')">📊 Cek Akun</div>
+            <div class="quick-chip" onclick="quickSend('Ambil tangkapan layar perangkat')">📸 Screenshot</div>
+            <div class="quick-chip" onclick="quickSend('Cek persentase dan status baterai')">🔋 Status Baterai</div>
+            <div class="quick-chip" onclick="quickSend('Sebutkan tools aktif FlowOS Mobile')">💡 List Tools</div>
+            <div class="quick-chip" onclick="switchTab('router')">⚡ Router Panel</div>
+        </div>
+
+        <form class="input-bar" onsubmit="handleSend(event)">
+            <input type="text" id="chatInput" placeholder="Tanya Mr. Flow atau beri perintah..." autocomplete="off">
+            <button type="submit">SEND</button>
+        </form>
     </div>
 
-    <!-- HISTORY DRAWER (IOS SHEET STYLE) -->
+    <!-- TAB 2: ROUTER & QUOTA -->
+    <div id="view-router" class="tab-view">
+        <div class="glass-panel">
+            <div class="panel-heading">
+                <span>SOVEREIGN AUTH & GATEWAY</span>
+                <span id="authStatusTxt" style="color:var(--green-matrix);">ONLINE</span>
+            </div>
+            <div class="btn-row">
+                <button class="btn-main" onclick="loginFloworkPortal()">
+                    <span>🔑 LOGIN VIA AUTH.FLOWORKOS.COM</span>
+                </button>
+                <button class="btn-main" onclick="addGoogleAccount()">
+                    <span>➕ ADD ANTIGRAVITY ACCOUNT (GOOGLE OAUTH)</span>
+                </button>
+                <button class="btn-main" onclick="syncCloudVault()">
+                    <span>☁️ SYNC CLOUD VAULT</span>
+                </button>
+                <button class="btn-main" onclick="clearAllCooldowns()">
+                    <span>⚡ CLEAR ALL COOLDOWNS</span>
+                </button>
+                <button class="btn-main" onclick="restartRouterDaemon()">
+                    <span>🔄 RESTART ROUTER DAEMON</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="glass-panel" style="flex:1;overflow-y:auto;margin-top:0;">
+            <div class="panel-heading">
+                <span>ROTATOR POOL ACCOUNTS</span>
+                <span id="accountsCountTxt">12 ACCOUNTS</span>
+            </div>
+            <table class="accounts-table">
+                <thead>
+                    <tr>
+                        <th>ACCOUNT</th>
+                        <th>STATUS</th>
+                        <th>COOLDOWN</th>
+                    </tr>
+                </thead>
+                <tbody id="accountsTableBody">
+                    <tr><td colspan="3" style="text-align:center;color:var(--text-muted);">Memuat status akun...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- TAB 3: APPS DRAWER -->
+    <div id="view-apps" class="tab-view">
+        <div class="apps-search-bar">
+            <input type="text" id="appSearchInput" placeholder="Cari aplikasi..." oninput="filterApps()">
+        </div>
+        <div class="apps-grid" id="appsGrid">
+            <!-- Populated via Android.getInstalledApps() -->
+        </div>
+    </div>
+
+    <!-- HISTORY DRAWER MODAL -->
     <div class="drawer-overlay" id="drawerOverlay" onclick="closeHistoryDrawer()"></div>
     <div class="history-drawer" id="historyDrawer">
-        <div class="history-grabber"></div>
-        <div class="history-header">
-            <span class="history-title">Chat Sessions</span>
-            <button style="background:none;border:1px solid #ff3b30;color:#ff3b30;padding:4px 10px;border-radius:12px;font-size:11px;font-weight:700;cursor:pointer;" onclick="clearAllSessions()">🗑️ Clear All</button>
+        <div class="drawer-header">
+            <span>📜 CHAT SESSIONS</span>
+            <button style="background:none;border:1px solid #ff4757;color:#ff4757;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:800;cursor:pointer;" onclick="clearAllSessions()">🗑️ Clear All</button>
         </div>
-        <div class="history-list" id="sessionListContainer">
-            <div style="color:var(--ios-text-secondary);font-size:12px;text-align:center;padding:24px;">Memuat riwayat chat...</div>
+        <div class="drawer-list" id="sessionListContainer">
+            <div style="color:var(--text-muted);font-size:11px;text-align:center;padding:20px;">Memuat riwayat chat...</div>
         </div>
     </div>
 
     <script>
-
-        // ==============================================================================
-        // HARDWARE BUTTONS & IOS NAVIGATION HANDLERS
-        // ==============================================================================
-        window.onHomePressed = function() {
-            closeHistoryDrawer();
-            collapseDynamicIsland();
-            const searchInput = document.getElementById("appSearchInput");
-            if (searchInput) {
-                searchInput.value = "";
-                filterApps();
-                searchInput.blur();
-            }
-            switchTab('home');
-        };
-
-        window.onBackPressed = function() {
-            // 1. Close history drawer if open
-            const drawer = document.getElementById("historyDrawer");
-            if (drawer && drawer.classList.contains("open")) {
-                closeHistoryDrawer();
-                return;
-            }
-            // 2. Collapse dynamic island if open
-            const islandModal = document.getElementById("dynamicIslandExpanded");
-            if (islandModal && islandModal.classList.contains("open")) {
-                collapseDynamicIsland();
-                return;
-            }
-            // 3. Close history peek in stage if open
-            const chatStream = document.getElementById("chatStream");
-            const stage = document.getElementById("executionFocusStage");
-            if (stage && stage.style.display !== "none" && chatStream && chatStream.style.display !== "none") {
-                chatStream.style.display = "none";
-                return;
-            }
-            // 4. Clear search input if focused or has text on home screen
-            const searchInput = document.getElementById("appSearchInput");
-            if (document.getElementById("view-home").classList.contains("active") && searchInput && searchInput.value.trim() !== "") {
-                searchInput.value = "";
-                filterApps();
-                searchInput.blur();
-                return;
-            }
-            // 5. If not on home tab, return to home
-            if (!document.getElementById("view-home").classList.contains("active")) {
-                switchTab('home');
-                return;
-            }
-        };
-
-        function toggleDynamicIsland() {
-            const modal = document.getElementById("dynamicIslandExpanded");
-            if (modal) modal.classList.toggle("open");
-        }
-
-        function collapseDynamicIsland() {
-            const modal = document.getElementById("dynamicIslandExpanded");
-            if (modal) modal.classList.remove("open");
-        }
-
-        function handleSearchKey(event) {
-            if (event.key === "Enter") {
-                const val = event.target.value.trim();
-                if (!val) return;
-                // If matches an app, launch it
-                const match = installedAppsList.find(a => a.label.toLowerCase() === val.toLowerCase());
-                if (match) {
-                    launchApp(match.packageName);
-                } else {
-                    // Send to Mr. Flow!
-                    quickSend(val);
-                }
-            }
-        }
-
-
         const API_BASE = "http://127.0.0.1:9099";
         let currentSessionId = "";
         let installedAppsList = [];
@@ -2138,22 +1676,20 @@
 
         // Tab Switching
         function switchTab(tab) {
-            if (tab === 'apps') tab = 'home';
-            collapseDynamicIsland();
-
             document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
-            document.querySelectorAll('.dock-item').forEach(d => d.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
 
-            const targetView = document.getElementById(`view-${tab}`);
-            if (targetView) targetView.classList.add('active');
-
-            const targetDock = document.getElementById(`dock-${tab}`);
-            if (targetDock) targetDock.classList.add('active');
-
-            if (tab === 'home') {
-                loadInstalledApps();
+            if (tab === 'chat') {
+                document.getElementById('view-chat').classList.add('active');
+                document.getElementById('tab-btn-chat').classList.add('active');
             } else if (tab === 'router') {
+                document.getElementById('view-router').classList.add('active');
+                document.getElementById('tab-btn-router').classList.add('active');
                 loadRouterStatus();
+            } else if (tab === 'apps') {
+                document.getElementById('view-apps').classList.add('active');
+                document.getElementById('tab-btn-apps').classList.add('active');
+                loadInstalledApps();
             }
         }
 
@@ -2253,27 +1789,39 @@
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
 
-                document.getElementById('authStatusTxt').textContent = data.authenticated ? "ONLINE (SOVEREIGN)" : "OFFLINE";
-                document.getElementById('accountsCountTxt').textContent = `${data.accounts ? data.accounts.length : 0} ACCOUNTS`;
-                document.getElementById('pool-pill-txt').textContent = `POOL: ${data.accounts ? data.accounts.length : 0} ACCOUNTS`;
+                const authTxt = document.getElementById('authStatusTxt');
+                if (authTxt) authTxt.textContent = data.authenticated ? "ONLINE (SOVEREIGN)" : "OFFLINE";
+
+                const accCount = document.getElementById('accountsCountTxt');
+                if (accCount) accCount.textContent = `${data.accounts ? data.accounts.length : 0} ACCOUNTS`;
+
+                const poolPill = document.getElementById('pool-pill-txt');
+                if (poolPill) poolPill.textContent = `POOL: ${data.accounts ? data.accounts.length : 0} ACCOUNTS`;
+
+                const routerPill = document.getElementById('router-pill-txt');
+                if (routerPill) routerPill.textContent = `ROUTER 9099: ${data.connected ? "ONLINE" : "STANDBY"}`;
 
                 const tbody = document.getElementById('accountsTableBody');
-                if (data.accounts && data.accounts.length > 0) {
-                    tbody.innerHTML = data.accounts.map(acc => {
-                        const isCd = acc.status === "cooldown";
-                        return `
-                            <tr>
-                                <td style="color:#ffffff;">${escapeHtml(acc.email)}</td>
-                                <td class="${isCd ? 'badge-cd' : 'badge-active'}">${escapeHtml(acc.status.toUpperCase())}</td>
-                                <td>${isCd ? acc.cooldown_remaining_sec + 's' : '-'}</td>
-                            </tr>
-                        `;
-                    }).join('');
-                } else {
-                    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);">Tidak ada akun terhubung.</td></tr>';
+                if (tbody) {
+                    if (data.accounts && data.accounts.length > 0) {
+                        tbody.innerHTML = data.accounts.map(acc => {
+                            const isCd = acc.status === "cooldown";
+                            return `
+                                <tr>
+                                    <td style="color:#ffffff;font-family:var(--font-mono);">${escapeHtml(acc.email)}</td>
+                                    <td class="${isCd ? 'badge-cd' : 'badge-active'}">${escapeHtml((acc.status || 'ACTIVE').toUpperCase())}</td>
+                                    <td style="font-family:var(--font-mono);">${isCd ? (acc.cooldown_remaining_sec || 0) + 's' : '-'}</td>
+                                </tr>
+                            `;
+                        }).join('');
+                    } else {
+                        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:18px;">Tidak ada akun terhubung.</td></tr>';
+                    }
                 }
             } catch (e) {
-                document.getElementById('authStatusTxt').textContent = "DISCONNECTED";
+                console.error("loadRouterStatus error:", e);
+                const authTxt = document.getElementById('authStatusTxt');
+                if (authTxt) authTxt.textContent = "DISCONNECTED";
             }
         }
 
@@ -2358,21 +1906,21 @@
         function renderApps(list) {
             const grid = document.getElementById("appsGrid");
             if (!list || !Array.isArray(list) || list.length === 0) {
-                grid.innerHTML = '<div style="grid-column:span 4;text-align:center;color:var(--ios-text-secondary);padding:30px;">Tidak ada aplikasi ditemukan.</div>';
+                grid.innerHTML = '<div style="grid-column:span 4;text-align:center;color:var(--text-muted);padding:30px;">Tidak ada aplikasi ditemukan.</div>';
                 return;
             }
             grid.innerHTML = list.map(app => {
                 const pkg = app.packageName || app.package || '';
                 const name = app.label || app.name || 'App';
                 const iconHtml = (app.iconBase64 && app.iconBase64.length > 50)
-                    ? `<img src="data:image/png;base64,${app.iconBase64}">`
-                    : `<span>${getAppCategoryEmoji(name, pkg)}</span>`;
+                    ? `<img src="data:image/png;base64,${app.iconBase64}" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">`
+                    : `<span style="font-size:24px;">${getAppCategoryEmoji(name, pkg)}</span>`;
                 return `
                 <div class="app-item" onclick="launchApp('${escapeHtml(pkg)}')">
-                    <div class="app-icon-squircle">
+                    <div class="app-icon">
                         ${iconHtml}
                     </div>
-                    <div class="app-label-text" title="${escapeHtml(name)}">${escapeHtml(name)}</div>
+                    <div class="app-label" title="${escapeHtml(name)}">${escapeHtml(name)}</div>
                 </div>
             `;
             }).join('');
@@ -2398,11 +1946,28 @@
             }
         }
 
+        // Hardware Navigation Handlers
+        window.onHomePressed = function() {
+            closeHistoryDrawer();
+            switchTab('chat');
+        };
+
+        window.onBackPressed = function() {
+            const drawer = document.getElementById("historyDrawer");
+            if (drawer && drawer.classList.contains("open")) {
+                closeHistoryDrawer();
+                return;
+            }
+            const activeTab = document.querySelector('.nav-tab.active');
+            if (activeTab && activeTab.id !== 'tab-btn-chat') {
+                switchTab('chat');
+                return;
+            }
+        };
+
         // Initial Boot
-        loadInstalledApps();
         loadRouterStatus();
-        switchTab("home");
-    
+        loadInstalledApps();
     </script>
 </body>
 </html>
