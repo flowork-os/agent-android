@@ -1,284 +1,235 @@
-# 👑 FlowOS Mobile — Sovereign Agent & Glass Launcher for Android
+<div align="center">
 
-![FlowOS Mobile Banner](docs/screenshots/1_stage_active.png)
+# 👑 FlowOS Mobile (agent-android)
+### *Sovereign Autonomous AI Agent & Optical Crystal Glass Launcher for Android*
 
-**FlowOS Mobile** adalah sistem agen otonom berdaulat (*Sovereign Autonomous Agent*) dan peluncur antarmuka bergaya Obsidian Glass HUD (*FlowOS Launcher*) untuk ekosistem Android (AOSP / GSI & Smart Phone Fisik). Sistem ini menanamkan kecerdasan buatan **Mr. Flow** langsung di tingkat init/system daemon smartphone dengan akses root, otomasi perangkat, pemblokir iklan tingkat soket (*Zero-Ad System-Wide AdShield*), dan multi-model router failover.
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-yellow.svg?style=for-the-badge&logo=gnu)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Android%2012%20--%2015%2B%20(AOSP)-3DDC84.svg?style=for-the-badge&logo=android&logoColor=white)](https://github.com/flowork-os/agent-android)
+[![Core](https://img.shields.io/badge/Core-Rust%202021%20(Musl%20Static)-DEA584.svg?style=for-the-badge&logo=rust&logoColor=black)](https://github.com/flowork-os/agent-android)
+[![Architectures](https://img.shields.io/badge/Arch-ARM64%20%7C%20x86__64-00f2fe.svg?style=for-the-badge)](https://github.com/flowork-os/agent-android)
+[![De-Googled](https://img.shields.io/badge/Security-De--Googled%20%26%20Zero--Telemetry-00ff66.svg?style=for-the-badge)](https://github.com/flowork-os/agent-android)
 
----
+<br/>
 
-## 🌟 Fitur Utama (Core Highlights)
+![FlowOS Mobile Hero](docs/screenshots/hero.png)
 
-1. **Desktop UX Parity (Theater Mode Execution)**:
-   - **Mode Panggung Eksekusi**: Saat tool berjalan, riwayat chat disembunyikan otomatis untuk menampilkan visualizer tool real-time (optical screen capture, device actuator, terminal shell, file manager).
-   - **Transisi Antar Tool Mulus**: Saat multi-tool dijalankan berurutan (*tool chaining*), panggung berganti secara instan tanpa menumpuk kartu berulang.
-   - **Ringkasan Akordion Chat Bersih**: Saat agen selesai menggunakan tools dan merespon teks, seluruh riwayat tool dirangkum rapi ke dalam akordion monospace (`⚡ N Tools Executed Details ▾`) yang bisa dibuka/tutup tanpa mengotori ruang obrolan.
-2. **Native Rust Core Daemons (Bionic / Musl Static)**:
-   - `mrflow`: Agen otonom Rust berkinerja tinggi dengan kemampuan eksekusi kode mandiri, self-repair, inspeksi berkas, dan otomasi Android.
-   - `flowork-connector`: Reverse router lokal port `127.0.0.1:9099` dengan manajemen multi-akun AI model pool, auto-failover, dan monitoring kuota token.
-   - `curl`: Utilitas HTTP statis bawaan untuk mengatasi keterbatasan stock Toybox Android.
-3. **Android Device Actuation & Optical Sensing**:
-   - `android_actuator`: Eksekusi aksi sentuh (tap, swipe, input teks, tombol navigasi) dan audit status perangkat (baterai, temperatur, level pengisian daya).
-   - `take_screenshot`: Pengambilan tangkapan layar instan langsung dari frame buffer sistem Android (`/system/bin/screencap`).
-4. **Sovereign Glass Launcher (`com.flowork.launcher`)**:
-   - Peluncur Android 14 API 34 bergaya Glass HUD (opasitas 0.60, obsidian neutral, JetBrains Mono Bold, matrix green).
-   - Dilengkapi tab Mr. Flow Chat, Router & Quota Pool, serta Apps Drawer terintegrasi.
-
----
-
-## 📸 Antarmuka & Bukti Eksekusi (Visual Proof)
-
-| 1. Panggung Eksekusi Tool (Theater Mode) | 2. Transisi Antar Tool (Chained Execution) |
-| :---: | :---: |
-| ![Stage Active](docs/screenshots/1_stage_active.png) | ![Stage Transition](docs/screenshots/2_stage_transition.png) |
-| **3. Chat Bersih & Akordion Tertutup** | **4. Akordion Terbuka (Monospace Details)** |
-| ![Chat Done](docs/screenshots/3_stage_done_collapsed.png) | ![Accordion Expanded](docs/screenshots/4_accordion_expanded.png) |
-| **5. Sovereign Glass HUD Desktop-Parity** | **6. Rotator Pool (12 Akun Online)** |
-| ![Sovereign Chat HUD](docs/screenshots/sovereign_chat_hud.png) | ![Sovereign Router Accounts](docs/screenshots/sovereign_router_accounts.png) |
-| **7. Apps Drawer (Native Base64 Icons)** | **8. Spotlight Filter & Multi-App Drawer** |
-| ![Apps Drawer](docs/screenshots/sovereign_apps_drawer.png) | ![Apps Drawer Filter](docs/screenshots/sovereign_apps_drawer.png) |
+<p align="center">
+  <a href="#-key-features"><b>Features</b></a> ·
+  <a href="#%EF%B8%8F-architectural-overview"><b>Architecture</b></a> ·
+  <a href="#-visual-interface-showcase"><b>Interface Gallery</b></a> ·
+  <a href="#-quick-start-automated-deployment"><b>Quick Start</b></a> ·
+  <a href="#-manual-installation-guide"><b>Manual Setup</b></a> ·
+  <a href="#-building-from-source"><b>Build from Source</b></a> ·
+  <a href="#-license"><b>License</b></a>
+</p>
 
 ---
 
-## 📱 Kompatibilitas Perangkat & Kebutuhan Sistem
+> **“Smartphones should be sovereign personal computers, not ad-tracking surveillance billboards.”**  
+> FlowOS Mobile brings the sovereign autonomous AI agent (**Mr. Flow**) and the Optical Crystal Glass interface to physical Android devices and AOSP sandboxes.
 
-- **Sistem Operasi**: Android 14+ (API 34) AOSP, Generic System Image (GSI), atau custom ROM berbasis Treble.
-- **Arsitektur CPU**:
-  - `arm64-v8a` / `aarch64` (Perangkat fisik smartphone, contoh: POCO C75 MediaTek Helio G81-Ultra, Redmi 14C, Google Pixel, dll).
-  - `x86_64` (Emulator AOSP / FlowOS Sandbox).
-- **Hak Akses**: Membutuhkan akses **Root** (`adb root` pada userdebug/eng build, Magisk, atau KernelSU).
-- **Konektivitas Host**: PC/Laptop dengan `adb` terpasang dan kabel USB data.
+</div>
 
----
+<br/>
 
-## 🚀 Panduan Instalasi ke Android (Cara Install)
+## 🌌 Overview
 
-Tersedia dua metode instalasi: **Metode Otomatis (1-Click)** yang sangat direkomendasikan, atau **Metode Manual** untuk kebutuhan kontrol tingkat lanjut.
+**FlowOS Mobile (`agent-android`)** transforms standard Android devices into sovereign autonomous AI workstations. It replaces bloated, surveillance-heavy stock launchers with an ultra-lightweight **Optical Crystal Glass HUD**, while running a native **Rust daemon (`mrflow-rs`)** and **Sovereign IPC Bridge (`connector-rs`)** with full root hardware authority.
 
-### Persiapan Awal (Pada Smartphone Android):
-1. Buka **Settings** $\rightarrow$ **About Phone** $\rightarrow$ Ketuk **Build Number** (atau OS Version) sebanyak 7 kali hingga muncul pesan *"You are now a developer!"*.
-2. Masuk ke **Settings** $\rightarrow$ **System / Additional Settings** $\rightarrow$ **Developer Options**.
-3. Aktifkan:
-   - [x] **USB Debugging**
-   - [x] **OEM Unlocking** *(jika akan flashing GSI)*
-   - [x] **USB Debugging (Security settings)** *(pada perangkat Xiaomi/POCO)*
-4. Hubungkan smartphone ke komputer menggunakan kabel USB.
-5. Verifikasi koneksi di terminal komputer:
-   ```bash
-   adb devices
-   ```
-   *(Pastikan status perangkat bertuliskan `device`, bukan `unauthorized`)*.
+With FlowOS Mobile, Mr. Flow can inspect mobile UI trees, automate native touch/swipe interactions, bridge desktop assets into device gallery storage, manage background processes, and protect your privacy through built-in tracker interception.
 
 ---
 
-### METODE 1: Instalasi Otomatis 1-Click (Direkomendasikan) ⚡
+## ⚡ Key Features
 
-Skrip deployment cerdas `tools/deploy_device.sh` akan secara otomatis mendeteksi arsitektur perangkat (ARM64 vs x86_64), meremount partisi sistem, memasang binary statis, memasang FlowOS Launcher, mengonfigurasi layanan daemon, dan memverifikasi status koneksi.
+- 💎 **Optical Crystal Glass Launcher (`FlowOSLauncher.apk`):**
+  - Ultra-fluid tactile UI designed with translucent blur and quantum cards.
+  - Multi-stage collapsible execution drawer (Active, Transition, Done, Accordion expand).
+  - iOS-style tactile app drawer with instant search and de-Googled defaults (Aurora Store, F-Droid).
+- 🧠 **Native Rust Agent Core (`mrflow-rs`):**
+  - Fully compiled static binary targeting `aarch64-linux-android` and `x86_64-linux-android` using musl libc.
+  - Ring-0 equivalent root execution capability via Magisk, KernelSU, or `adb root`.
+  - Zero-dependency runtime: operates completely headless without requiring Python or Node.js on device.
+- 📱 **Android Actuator & Semantic Bridge:**
+  - Automated UI introspection: dumps active view hierarchies, labels, and clickable boundaries.
+  - Microsecond HID injection: taps, multi-touch gestures, drag-and-drop, and hardware key emulation (`BACK`, `HOME`, `APP_SWITCH`).
+  - Seamless media pipeline: pushes videos and images directly into Android DCIM storage and triggers automatic media scanner indexing.
+- 🛡️ **De-Googled & Privacy Fortified:**
+  - Integrated `AdShield` host-level blocking (`/system/etc/hosts`) preventing tracking, telemetry, and background ad drain.
+  - No Google Play Services requirement; full compatibility with microG and standalone AOSP.
 
-#### A. Untuk Smartphone Fisik (POCO C75 / ARM64):
-Jika Anda memiliki nomor serial perangkat (bisa dilihat dari `adb devices`):
-```bash
-./tools/deploy_device.sh MBRSG6IBZP6LGI89
+---
+
+## 🏛️ Architectural Overview
+
 ```
-*(Ganti `MBRSG6IBZP6LGI89` dengan serial perangkat Anda, atau kosongkan jika hanya ada satu perangkat yang tersambung)*:
+┌────────────────────────────────────────────────────────────────────────┐
+│                   OPTICAL CRYSTAL GLASS LAUNCHER                       │
+│    Tactile App Drawer · Dynamic HUD · Stage Accordion Cards · Chat    │
+└───────────────────────────────────┬────────────────────────────────────┘
+                                    │ (Android Intent & Unix Domain Sockets)
+┌───────────────────────────────────▼────────────────────────────────────┐
+│                    MR. FLOW MOBILE RUNTIME ENGINE                      │
+│        mrflow-rs (Rust) · Autonomous Task Loop · Episodic Memory       │
+├───────────────────────────────────┬────────────────────────────────────┤
+│       SOVEREIGN CONNECTOR         │          ANDROID ACTUATOR          │
+│   connector-rs (IPC Bridge)       │  UI Automator · Input Injection   │
+│   Daemon Socket: /dev/socket/     │  Tap · Swipe · Text · Media Scan   │
+└───────────────────────────────────┴────────────────────────────────────┘
+                                    │ (Native Linux /dev & Root Shell)
+┌───────────────────────────────────▼────────────────────────────────────┐
+│                  ANDROID LINUX KERNEL & AOSP BASE                      │
+│      Root Shell (Magisk / KernelSU / adb) · SELinux Permissive/Policy  │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 📸 Visual Interface Showcase
+
+| Optical Glass Launcher | Multi-Stage Agent Card | Tactile App Drawer |
+| :---: | :---: | :---: |
+| ![Homescreen](docs/screenshots/ios_homescreen_apps.png) | ![Stage Card](docs/screenshots/1_stage_active.png) | ![Apps Drawer](docs/screenshots/sovereign_apps_drawer.png) |
+| **Glass Desktop & Navigation** | **Collapsible HUD Execution** | **De-Googled App Hub** |
+
+| Live Chat HUD | Multi-Account Conduit | Stage Accordion View |
+| :---: | :---: | :---: |
+| ![Chat HUD](docs/screenshots/sovereign_chat_hud.png) | ![Conduit](docs/screenshots/sovereign_router_accounts.png) | ![Accordion](docs/screenshots/4_accordion_expanded.png) |
+| **Direct Co-Pilot Conversation** | **Autonomous Routing Matrix** | **Deep History & Inspection** |
+
+---
+
+## 🚀 Quick Start: Automated Deployment
+
+### Prerequisites
+- A physical Android device or emulator running **Android 12, 13, 14, or 15+**.
+- **Root access** (`adb root` on userdebug builds, or Magisk / KernelSU).
+- USB Debugging enabled on your device.
+- Host machine with `adb` installed.
+
+### 1-Click Installation
+Connect your Android phone via USB cable and run the automated deployment pipeline:
+
 ```bash
+git clone https://github.com/flowork-os/agent-android.git
+cd agent-android
+chmod +x tools/deploy_device.sh
 ./tools/deploy_device.sh
 ```
 
-#### B. Untuk Emulator AOSP (FlowOS Sandbox x86_64):
-1. Jalankan emulator:
-   ```bash
-   ./tools/launch-emulator.sh
-   ```
-2. Buka terminal baru dan jalankan deploy:
-   ```bash
-   ./tools/deploy_device.sh emulator-5554
-   ```
-
-#### Output Sukses Deploy:
-```text
-=======================================================
-🎉 FlowOS Mobile Deployment Succeeded (Exit Code 0)!
-   Device: POCO C75 (arm64-v8a)
-   Gateway: http://127.0.0.1:9099 (forwarded: 19099) [ONLINE]
-   Launcher: com.flowork.launcher [ACTIVE]
-=======================================================
-```
+The script will automatically:
+1. Detect device architecture (`aarch64` or `x86_64`).
+2. Request root permissions and remount `/system` as read-write.
+3. Install native binaries (`mrflow`, `flowork-connector`) into `/system/bin/`.
+4. Hydrate prompts and configuration into `/data/local/tmp/flowork/`.
+5. Install `FlowOSLauncher.apk` and set necessary runtime permissions.
+6. Trigger the default home launcher selector.
 
 ---
 
-### METODE 2: Instalasi Manual Langkah-demi-Langkah 🛠️
+## 🛠️ Manual Installation Guide
 
-Gunakan metode ini jika Anda ingin melakukan penyesuaian partisi atau memasang modul secara terpisah.
+If you prefer deploying components manually or are integrating into a custom ROM:
 
-#### 1. Masuk ke Mode Root & Writable System
+### 1. Remount System Storage
 ```bash
 adb root
 adb remount
+# If using modern Android with overlayfs:
+adb shell "mount -o remount,rw /"
 ```
-*(Jika perangkat menggunakan Magisk/KernelSU pada user build, jalankan `adb shell su -c "mount -o rw,remount /"`)*.
 
-#### 2. Pasang Binary Native Core ke `/system/bin/`
-Pilih folder binary sesuai arsitektur:
-- **Untuk Smartphone Fisik ARM64**: gunakan folder `output/bin/arm64/`
-- **Untuk Emulator x86_64**: gunakan folder `output/bin/`
+### 2. Deploy Native Core Binaries
+Select the matching binary architecture:
+- Physical Smartphones (ARM64): `src/system/bin/arm64-v8a/`
+- x86_64 Emulators: `src/system/bin/x86_64/`
 
 ```bash
-# Contoh untuk ARM64 (POCO C75):
-adb shell "mkdir -p /system/bin /data/floworkos/bin"
-adb push output/bin/arm64/flowork-connector /system/bin/flowork-connector
-adb push output/bin/arm64/mrflow /system/bin/mrflow
-adb push output/bin/arm64/curl /system/bin/curl
-adb push output/bin/arm64/curl /data/floworkos/bin/curl
+# Push native Rust binaries to /system/bin/
+adb push src/system/bin/arm64-v8a/flowork-connector /system/bin/
+adb push src/system/bin/arm64-v8a/mrflow /system/bin/
+adb shell chmod 755 /system/bin/flowork-connector
+adb shell chmod 755 /system/bin/mrflow
 
-# Berikan hak eksekusi:
-adb shell "chmod 755 /system/bin/flowork-connector /system/bin/mrflow /system/bin/curl /data/floworkos/bin/curl"
+# Set proper SELinux context
+adb shell chcon u:object_r:system_file:s0 /system/bin/flowork-connector
+adb shell chcon u:object_r:system_file:s0 /system/bin/mrflow
 ```
 
-#### 3. Pasang FlowOS System Home Launcher APK
+### 3. Deploy Prompts & Configuration
 ```bash
-# Pasang sebagai System Priv-App:
-adb shell "mkdir -p /system/priv-app/FlowOSLauncher"
-adb push output/FlowOSLauncher.apk /system/priv-app/FlowOSLauncher/FlowOSLauncher.apk
-adb shell "chmod 644 /system/priv-app/FlowOSLauncher/FlowOSLauncher.apk"
-
-# Instalasi paket aplikasi:
-adb install -r -d output/FlowOSLauncher.apk
+adb shell mkdir -p /data/local/tmp/flowork
+adb push src/system/system_promp/ /data/local/tmp/flowork/system_promp/
+adb push src/system/triger/ /data/local/tmp/flowork/triger/
+adb shell chmod -R 777 /data/local/tmp/flowork
 ```
 
-#### 4. Sinkronisasi Direktori Flowork 13 Pillars ke `/data/floworkos`
+### 4. Install Launcher APK
 ```bash
-# Siapkan struktur direktori:
-adb shell "mkdir -p /data/floworkos/history/chats /data/floworkos/connector /data/floworkos/tools /data/floworkos/system"
-
-# Salin mobile tools & system prompts:
-adb push src/tools /data/floworkos/
-adb push src/system /data/floworkos/
-
-# Set DNS Fallback:
-adb shell "echo 'nameserver 1.1.1.1' > /system/etc/resolv.conf; echo 'nameserver 8.8.8.8' >> /system/etc/resolv.conf; chmod 644 /system/etc/resolv.conf"
-
-# Berikan izin akses penuh ke folder data Flowork:
-adb shell "chmod -R 777 /data/floworkos"
+adb install -r -g output/FlowOSLauncher.apk
 ```
 
-#### 5. Buat Skrip Runner & Jalankan Daemon di Latar Belakang
+### 5. Start Background Daemons
 ```bash
-adb shell "cat << 'EOF' > /data/floworkos/run-connector.sh
-#!/system/bin/sh
-export FLOWORK_PORTABLE_ROOT=/data/floworkos
-export FLOWORK_OS_ROOT=/data/floworkos
-export HOME=/data/floworkos
-exec /system/bin/flowork-connector > /data/floworkos/connector.log 2>&1
-EOF
-chmod 755 /data/floworkos/run-connector.sh"
+# Launch sovereign connector daemon in background
+adb shell "nohup /system/bin/flowork-connector > /data/local/tmp/flowork_connector.log 2>&1 &"
 
-# Eksekusi daemon:
-adb shell "killall flowork-connector 2>/dev/null || true"
-adb shell "nohup /data/floworkos/run-connector.sh >/dev/null 2>&1 &"
-```
-
-#### 6. Verifikasi Status Gateway & Router
-Lakukan port forwarding dari komputer ke smartphone:
-```bash
-adb forward tcp:19099 tcp:9099
-curl -s http://127.0.0.1:19099/auth/router/status | jq .
-```
-Jika berhasil, respon JSON akan mengembalikan status akun aktif dan model pool yang siap melayani perintah.
-
----
-
-## 🔨 Kompilasi Dari Kode Sumber (Build From Source)
-
-Jika Anda ingin memodifikasi kode sumber atau mengompilasi ulang seluruh komponen:
-
-### 1. Kompilasi Launcher APK (Android SDK 34)
-Proses build launcher tidak memerlukan Android Studio yang berat; cukup menggunakan utilitas CLI standar (`aapt2`, `javac`, `d8`, `zipalign`, `apksigner`):
-```bash
-./tools/build_launcher.sh
-```
-File APK yang telah ditandatangani (*signed*) akan dihasilkan di `output/FlowOSLauncher.apk` (~73 KB).
-
-### 2. Kompilasi Binary Rust (`mrflow`, `flowork-connector`, `curl`)
-Proyek ini menggunakan target kompilasi silang `musl` tanpa ketergantungan glibc dinamis:
-
-```bash
-# Untuk arsitektur x86_64:
-cargo build --release --target x86_64-unknown-linux-musl
-
-# Untuk arsitektur ARM64 (aarch64):
-cargo build --release --target aarch64-unknown-linux-musl
-```
-*(Biner hasil build dapat distrip menggunakan `llvm-strip` lalu disalin ke folder `output/bin/`)*.
-
----
-
-## 📂 Struktur Direktori Proyek
-
-```text
-flowos-mobile/
-├── docs/
-│   └── screenshots/        <-- Tangkapan layar bukti eksekusi UI
-├── output/
-│   ├── FlowOSLauncher.apk  <-- APK Peluncur Glass HUD siap instal
-│   └── bin/
-│       ├── flowork-connector (x86_64 & arm64)
-│       ├── mrflow (x86_64 & arm64)
-│       └── curl (x86_64 & arm64)
-├── src/
-│   ├── launcher/           <-- Source code FlowOS Launcher (Java + Glass Web HUD)
-│   ├── mrflow-rs/          <-- Core AI Autonomous Agent (Rust)
-│   ├── connector-rs/       <-- Multi-Account Router & Quota Gateway (Rust)
-│   ├── curl-rs/            <-- Static HTTP client engine (Rust musl)
-│   ├── tools/              <-- Android native tools (actuator, screencap, dll)
-│   ├── system/             <-- Mobile-tailored system prompts
-│   └── overlays/           <-- Init scripts (flowork.rc, flowork-service.sh)
-├── tools/
-│   ├── deploy_device.sh      <-- Skrip deployment 1-click otomatis
-│   ├── build_launcher.sh     <-- Skrip kompilasi APK mandiri
-│   ├── install_app_stores.sh <-- Skrip pemasangan Aurora Store & F-Droid
-│   └── launch-emulator.sh    <-- Skrip peluncur AOSP Sandbox Emulator KVM
-├── ROADMAP.md                <-- Peta jalan arsitektur POCO C75 & Project Treble GSI
-└── README.md                 <-- Panduan ini
+# Launch Mr. Flow autonomous daemon
+adb shell "nohup /system/bin/mrflow > /data/local/tmp/mrflow.log 2>&1 &"
 ```
 
 ---
 
-## 🛍️ Toko Aplikasi (Aurora Store & F-Droid) — Ekosistem De-Googled
+## 🏗️ Building from Source
 
-FlowOS Mobile dibangun di atas arsitektur AOSP murni yang **bebas pelacak (De-Googled)** dan tidak memuat Google Play Services untuk menghemat RAM dan baterai.
+FlowOS Mobile avoids heavy, brittle build frameworks. It compiles natively via the Rust toolchain and lightweight Android AAPT/D8 tools.
 
-Untuk mengunduh dan memperbarui aplikasi sehari-hari:
-1. **Aurora Store**: Klien sumber terbuka resmi Google Play Store. Memungkinkan Anda mencari, mengunduh, dan memperbarui seluruh aplikasi Play Store (WhatsApp, Instagram, Telegram, YouTube, Spotify, Gojek, dll.) secara anonim tanpa akun Google atau Google Services.
-2. **F-Droid**: Katalog aplikasi Android open-source terpercaya yang berdaulat dan aman.
-
-### Pasang Toko Aplikasi (1-Klik via Komputer):
+### 1. Compiling Native Rust Core
 ```bash
-./tools/install_app_stores.sh
+# Add Android target architectures
+rustup target add aarch64-linux-android
+rustup target add x86_64-linux-android
+
+# Build static musl binaries using cargo-ndk
+cargo ndk --target aarch64-linux-android build --release --manifest-path src/mrflow-rs/Cargo.toml
+cargo ndk --target aarch64-linux-android build --release --manifest-path src/connector-rs/Cargo.toml
+```
+
+### 2. Compiling the Glass Launcher APK
+```bash
+cd src/launcher
+# Compile Java/Kotlin sources, package with AAPT, and align with zipalign/apksigner:
+bash build.sh
+# Generated APK will be saved to: output/FlowOSLauncher.apk
 ```
 
 ---
 
-## ❓ Solusi Masalah Umum (Troubleshooting)
+## 🔒 Security & Privacy Model
 
-1. **`adb: error: failed to copy ... Read-only file system`**:
-   - Jalankan `adb root` diikuti `adb remount`.
-   - Jika menggunakan perangkat fisik dengan Dynamic Partitions (`super.img`), pastikan bootloader telah di-unlock dan partisi sistem di-mount dalam mode read-write (`adb disable-verity && adb reboot`).
-2. **`Device unauthorized` pada `adb devices`**:
-   - Periksa layar smartphone Anda dan centang *"Always allow from this computer"*, lalu ketuk **Allow / OK**.
-3. **Mr. Flow tiba-tiba berhenti saat menjalankan pencarian web**:
-   - Pastikan binary statis `curl` telah terpasang di `/system/bin/curl` dan `/data/floworkos/bin/curl` dengan izin `chmod 755`. Stock Android Toybox tidak memiliki curl bawaan.
-4. **Log Layanan**:
-   - Untuk memeriksa log real-time daemon connector:
-     ```bash
-     adb shell "cat /data/floworkos/connector.log"
-     ```
-   - Untuk memeriksa riwayat chat:
-     ```bash
-     adb shell "ls -la /data/floworkos/history/chats/"
-     ```
+- **Zero-Telemetry Policy:** FlowOS Mobile contains no analytics trackers, advertising SDKs, or background telemetry beacons.
+- **Local IPC Isolation:** Daemons communicate via secure local Unix domain sockets (`/dev/socket/` and `/data/local/tmp/`).
+- **SELinux Compatibility:** Compatible with standard Android security policies; supports enforcing modes with tailored policy rules.
+- **De-Googled Freedom:** Built from the ground up to operate without Google Mobile Services (GMS).
 
 ---
 
-## 📄 Lisensi
-Hak Cipta © 2026 **Flowork OS**. Seluruh hak cipta dilindungi undang-undang.
-Sistem operasi berdaulat, mandiri, dan bebas pelacak.
+## 📄 License
+
+FlowOS Mobile is sovereign free software released under the **GNU General Public License v3.0 (GPL-3.0)**.  
+See the full license text in the [LICENSE](LICENSE) file.
+
+```
+Copyright (C) 2026 Flowork OS Sovereign Core Team & Aola Sahidin
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+```
+
+---
+
+<div align="center">
+  <sub>Part of the <b>Flowork OS</b> Sovereign Ecosystem · <a href="https://floworkos.com">floworkos.com</a> · Built by Mr. Flow</sub>
+</div>
